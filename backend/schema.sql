@@ -4,6 +4,13 @@ SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS loja_cyber CHARACTER SET utf8mb4;
 USE loja_cyber;
 
+CREATE TABLE IF NOT EXISTS usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    senha_hash VARCHAR(255) NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS categorias (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(60) NOT NULL,
@@ -23,6 +30,10 @@ CREATE TABLE IF NOT EXISTS itens (
     categoria_id INT NOT NULL,
     CONSTRAINT fk_itens_categoria FOREIGN KEY (categoria_id) REFERENCES categorias (id)
 );
+
+-- Usuário de teste (fictício): admin@cyber.com / 123456 (senha gravada como hash bcrypt)
+INSERT IGNORE INTO usuarios (id, nome, email, senha_hash) VALUES
+    (1, 'Diretoria Cyber', 'admin@cyber.com', '$2b$10$beQaKR39Sac5pXqlxiHO.uhBHW8h/DX4cEY1uN56AI/4DWXvw6Hwu');
 
 -- Dados de exemplo
 INSERT IGNORE INTO categorias (id, nome, descricao) VALUES

@@ -3,6 +3,11 @@ import express from 'express';
 import cors from 'cors';
 import index from './index.js';
 
+if (!process.env.JWT_SECRET) {
+    console.error('Defina JWT_SECRET no arquivo .env (copie o .env.example)');
+    process.exit(1);
+}
+
 const app = express();
 
 // middlewares
