@@ -1,0 +1,149 @@
+import db from '../db/mysql.js';
+import { textoValido, inteiroPositivo, lerId, dataValida } from '../utils/validacao.js';
+
+const SELECT = `
+    SELECT i.id, i.nome, i.descricao, i.preco, i.estoque, i.data_lancamento AS dataLancamento,
+           i.disponivel, i.cep_retirada AS cepRetirada, i.local_retirada AS localRetirada,
+           i.categoria_id AS categoriaId, c.nome AS categoriaNome
+    FROM itens i
+    INNER JOIN categorias c ON c.id = i.categoria_id`;
+
+// o MySQL guarda BOOLEAN como 0/1
+const formatar = (item) => ({ ...item, disponivel: Boolean(item.disponivel) });
+
+const validar = (body) => {
+    const erros = [];
+    if (!textoValido(body.nome, 3, 100)) erros.push('Nome deve ter de 3 a 100 caracteres');
+    if (!textoValido(body.descricao, 1, 500)) erros.push('Descrição é obrigatória (até 500 caracteres)');
+    if (!Number.isFinite(body.preco) || body.preco < 0 || body.preco > 99999999.99) {
+        erros.push('Preço deve ser um número maior ou igual a zero');
+    }
+    if (!Number.isInteger(body.estoque) || body.estoque < 0 || body.estoque > 1000000) {
+        erros.push('Estoque deve ser um número inteiro de 0 a 1000000');
+    }
+    if (!dataValida(body.dataLancamento)) erros.push('Data deve ser válida, no formato AAAA-MM-DD');
+    if (typeof body.disponivel !== 'boolean') erros.push('Disponível deve ser verdadeiro ou falso');
+    if (typeof body.cepRetirada !== 'string' || !/^\d{8}$/.test(body.cepRetirada)) erros.push('CEP deve ter 8 dígitos');
+    if (!textoValido(body.localRetirada, 3, 200)) erros.push('Local de retirada deve ter de 3 a 200 caracteres');
+    if (!inteiroPositivo(body.categoriaId)) erros.push('Categoria é obrigatória');
+    return erros;
+}
+
+// Valores na mesma ordem das colunas usadas no INSERT e no UPDATE
+const valores = (body) => [
+    body.nome.trim(), body.descricao.trim(), body.preco, body.estoque, body.dataLancamento,
+    body.disponivel, body.cepRetirada, body.localRetirada.trim(), body.categoriaId
+];
+
+// Filtros combináveis: ?nome=&categoriaId=&disponivel=
+// O SQL é montado só com trechos fixos; os valores vão sempre nos parâmetros (?)
+const listar = async (req, res) => {
+    const { nome, categoriaId, disponivel } = req.query;
+    const condicoes = [];
+    const parametros = [];
+
+    if (nome) {
+        if (typeof nome !== 'string') return res.status(400).json({ message: 'Filtro nome inválido' });
+        condicoes.push('i.nome LIKE ?');
+        parametros.push(`%${nome}%`);
+    }
+    if (categoriaId) {
+        const id = lerId(categoriaId);
+        if (!id) return res.status(400).json({ message: 'Filtro categoriaId inválido' });
+        condicoes.push('i.categoria_id = ?');
+        parametros.push(id);
+    }
+    if (disponivel) {
+        if (disponivel !== 'true' && disponivel !== 'false') {
+            return res.status(400).json({ message: 'Filtro disponivel deve ser true ou false' });
+        }
+        condicoes.push('i.disponivel = ?');
+        parametros.push(disponivel === 'true');
+    }
+
+    const where = condicoes.length ? `WHERE ${condicoes.join(' AND ')}` : '';
+
+    try {
+        const [rows] = await db.query(`${SELECT} ${where} ORDER BY i.nome`, parametros);
+        res.status(200).json(rows.map(formatar));
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Erro ao listar itens' });
+    }
+}
+
+const buscar = async (req, res) => {
+    const id = lerId(req.params.id);
+    if (!id) return res.status(400).json({ message: 'Id inválido' });
+
+    try {
+        const [rows] = await db.query(`${SELECT} WHERE i.id = ?`, [id]);
+        if (rows.length === 0) return res.status(404).json({ message: 'Item não encontrado' });
+        res.status(200).json(formatar(rows[0]));
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Erro ao buscar item' });
+    }
+}
+
+const cadastrar = async (req, res) => {
+    const body = req.body ?? {};
+    const erros = validar(body);
+    if (erros.length) return res.status(400).json({ message: erros.join('. '), erros });
+
+    try {
+        const [result] = await db.query(
+            `INSERT INTO itens (nome, descricao, preco, estoque, data_lancamento, disponivel,
+             cep_retirada, local_retirada, categoria_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            valores(body)
+        );
+        res.status(201).json({ id: result.insertId, message: 'Item cadastrado com sucesso' });
+    } catch (error) {
+        if (error.code === 'ER_NO_REFERENCED_ROW_2') {
+            return res.status(400).json({ message: 'A categoria informada não existe' });
+        }
+        console.error(error);
+        res.status(500).json({ message: 'Erro ao cadastrar item' });
+    }
+}
+
+const atualizar = async (req, res) => {
+    const id = lerId(req.params.id);
+    if (!id) return res.status(400).json({ message: 'Id inválido' });
+
+    const body = req.body ?? {};
+    const erros = validar(body);
+    if (erros.length) return res.status(400).json({ message: erros.join('. '), erros });
+
+    try {
+        const [result] = await db.query(
+            `UPDATE itens SET nome = ?, descricao = ?, preco = ?, estoque = ?, data_lancamento = ?,
+             disponivel = ?, cep_retirada = ?, local_retirada = ?, categoria_id = ? WHERE id = ?`,
+            [...valores(body), id]
+        );
+        if (result.affectedRows === 0) return res.status(404).json({ message: 'Item não encontrado' });
+        res.status(200).json({ message: 'Item atualizado com sucesso' });
+    } catch (error) {
+        if (error.code === 'ER_NO_REFERENCED_ROW_2') {
+            return res.status(400).json({ message: 'A categoria informada não existe' });
+        }
+        console.error(error);
+        res.status(500).json({ message: 'Erro ao atualizar item' });
+    }
+}
+
+const remover = async (req, res) => {
+    const id = lerId(req.params.id);
+    if (!id) return res.status(400).json({ message: 'Id inválido' });
+
+    try {
+        const [result] = await db.query('DELETE FROM itens WHERE id = ?', [id]);
+        if (result.affectedRows === 0) return res.status(404).json({ message: 'Item não encontrado' });
+        res.status(200).json({ message: 'Item removido com sucesso' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Erro ao remover item' });
+    }
+}
+
+export { listar, buscar, cadastrar, atualizar, remover };
