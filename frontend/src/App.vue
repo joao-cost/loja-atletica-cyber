@@ -21,12 +21,15 @@
         <router-view />
       </v-container>
     </v-main>
+
+    <AppSnackbar />
   </v-app>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import AppSnackbar from '@/components/AppSnackbar.vue'
 import MenuList from '@/components/MenuList.vue'
 import { useAuthStore } from '@/stores/auth'
 

@@ -21,6 +21,6 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('src', import.meta.url)) },
   },
   // evita que o Vite recarregue a página no primeiro acesso a cada tela
-  optimizeDeps: { exclude: ['vuetify'] },
+  optimizeDeps: { exclude: ['vuetify'], include: ['vee-validate'] },
   server: { port: 3000 },
 })
