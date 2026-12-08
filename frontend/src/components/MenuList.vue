@@ -15,6 +15,7 @@
 <script setup>
 const itens = [
   { texto: 'Início', icone: 'mdi-home', link: '/' },
+  { texto: 'Itens', icone: 'mdi-tshirt-crew', link: '/itens' },
   { texto: 'Categorias', icone: 'mdi-shape', link: '/categorias' },
 ]
 </script>
