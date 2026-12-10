@@ -4,7 +4,8 @@ FACET-SNP-310 – Trabalho Final (2026.2)
 
 ## Integrantes
 
-- PREENCHER NOME COMPLETO – [@joao-cost](https://github.com/joao-cost)
+- Fellipe Melhoranca Bicalho Tomasella
+- João Vitor de Souza Costa – [@joao-cost](https://github.com/joao-cost)
 
 ## Tema, entidades e funcionalidades
 
