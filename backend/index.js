@@ -12,6 +12,7 @@ router.use('/login', auth);
 router.use('/usuarios', usuarios);
 
 // rotas protegidas: exigem token válido
+// (em /usuarios só o cadastro é público; a proteção está em routes/usuarios.js)
 router.use('/categorias', verificarToken, categorias);
 router.use('/itens', verificarToken, itens);
 

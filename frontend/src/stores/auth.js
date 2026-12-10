@@ -28,7 +28,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => !!token.value)
   // só controla o que a tela mostra: quem barra de verdade é a API
-  const isAdmin = computed(() => !!token.value && lerToken(token.value)?.admin === true)
+  const isAdmin = computed(() => !!token.value && lerToken(token.value)?.cargo === 'admin')
   const tokenExpirado = () => !(lerToken(token.value || '')?.exp * 1000 > Date.now())
 
   const login = async (email, senha) => {
