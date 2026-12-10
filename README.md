@@ -5,6 +5,7 @@ FACET-SNP-310 – Trabalho Final (2026.2)
 ## Integrantes
 
 - Fellipe Melhoranca Bicalho Tomasella
+- Inglid Pablina de Almeida Sandeski
 - João Vitor de Souza Costa – [@joao-cost](https://github.com/joao-cost)
 
 ## Tema, entidades e funcionalidades
