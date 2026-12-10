@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 
 const gerarToken = (usuario) => jwt.sign(
-    { id: usuario.id, nome: usuario.nome, email: usuario.email },
+    { id: usuario.id, nome: usuario.nome, email: usuario.email, admin: Boolean(usuario.admin) },
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
 );
@@ -22,4 +22,12 @@ const verificarToken = (req, res, next) => {
     }
 }
 
-export { gerarToken, verificarToken };
+// Usado depois do verificarToken nas rotas que alteram dados
+const somenteAdmin = (req, res, next) => {
+    if (!req.usuario.admin) {
+        return res.status(403).json({ message: 'Acesso restrito ao administrador' });
+    }
+    next();
+}
+
+export { gerarToken, verificarToken, somenteAdmin };

@@ -1,13 +1,15 @@
 import express from 'express';
 import auth from './routes/auth.js';
+import usuarios from './routes/usuarios.js';
 import categorias from './routes/categorias.js';
 import itens from './routes/itens.js';
 import { verificarToken } from './auth/jwt.js';
 
 const router = express.Router();
 
-// rota pública
+// rotas públicas: login e cadastro de cliente
 router.use('/login', auth);
+router.use('/usuarios', usuarios);
 
 // rotas protegidas: exigem token válido
 router.use('/categorias', verificarToken, categorias);
