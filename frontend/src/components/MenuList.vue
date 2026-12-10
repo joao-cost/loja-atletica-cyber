@@ -18,7 +18,8 @@ import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const itens = [
-  { texto: 'Início', icone: 'mdi-home', link: '/' },
+  { texto: 'Loja', icone: 'mdi-store', link: '/' },
+  { texto: 'Carrinho', icone: 'mdi-cart', link: '/carrinho' },
   { texto: 'Itens', icone: 'mdi-tshirt-crew', link: '/itens', admin: true },
   { texto: 'Categorias', icone: 'mdi-shape', link: '/categorias', admin: true },
 ]

@@ -5,7 +5,7 @@
       <v-card-actions>
         <v-spacer />
         <v-btn text="Cancelar" variant="text" @click="emit('update:modelValue', false)" />
-        <v-btn color="error" :loading="carregando" text="Excluir" variant="flat" @click="emit('confirmar')" />
+        <v-btn color="error" :loading="carregando" :text="botao" variant="flat" @click="emit('confirmar')" />
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -16,6 +16,7 @@ defineProps({
   modelValue: Boolean,
   titulo: { type: String, default: 'Confirmar exclusão' },
   mensagem: { type: String, required: true },
+  botao: { type: String, default: 'Excluir' },
   carregando: Boolean,
 })
 const emit = defineEmits(['update:modelValue', 'confirmar'])

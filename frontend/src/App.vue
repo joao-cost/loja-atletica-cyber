@@ -8,6 +8,11 @@
         <span class="d-none d-sm-inline mr-3">
           <v-icon icon="mdi-account-circle" start />{{ auth.usuario?.nome }}
         </span>
+        <v-btn aria-label="Ver carrinho" class="mr-1" icon to="/carrinho">
+          <v-badge color="secondary" :content="carrinho.quantidadeTotal" :model-value="carrinho.quantidadeTotal > 0">
+            <v-icon icon="mdi-cart" />
+          </v-badge>
+        </v-btn>
         <v-btn prepend-icon="mdi-logout" @click="sair">Sair</v-btn>
       </v-app-bar>
 
@@ -32,8 +37,10 @@ import { useRouter } from 'vue-router'
 import AppSnackbar from '@/components/AppSnackbar.vue'
 import MenuList from '@/components/MenuList.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useCarrinhoStore } from '@/stores/carrinho'
 
 const auth = useAuthStore()
+const carrinho = useCarrinhoStore()
 const router = useRouter()
 const drawer = ref(null) // null: o Vuetify abre no computador e fecha no celular
 

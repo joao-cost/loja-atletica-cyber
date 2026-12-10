@@ -1,47 +1,72 @@
 <template>
-  <h1 class="text-headline-medium mb-1">Vitrine</h1>
-  <p class="mb-6 text-medium-emphasis">Itens da atlética disponíveis para venda.</p>
+  <h1 class="text-headline-medium mb-1">Loja</h1>
+  <p class="mb-4 text-medium-emphasis">Itens da atlética disponíveis para venda.</p>
+
+  <v-form class="mb-4" @submit.prevent="carregar">
+    <v-row>
+      <v-col cols="12" sm="6">
+        <v-text-field v-model="nome" clearable hide-details label="Buscar item" prepend-inner-icon="mdi-magnify" @click:clear="nome = ''; carregar()" />
+      </v-col>
+      <v-col cols="12" sm="6">
+        <v-select v-model="categoriaId" clearable hide-details item-title="nome" item-value="id" :items="categorias" label="Categoria" @update:model-value="carregar" />
+      </v-col>
+    </v-row>
+  </v-form>
 
   <v-progress-linear v-if="carregando" class="mb-4" indeterminate />
-  <v-alert v-else-if="itens.length === 0" text="Nenhum item disponível no momento." type="info" variant="tonal" />
+  <v-alert v-else-if="itens.length === 0" text="Nenhum item encontrado." type="info" variant="tonal" />
 
   <v-row>
     <v-col v-for="item in itens" :key="item.id" cols="12" sm="6" md="4">
-      <v-card class="h-100 d-flex flex-column" :subtitle="item.categoriaNome" :title="item.nome">
-        <v-card-text class="flex-grow-1">
-          <p class="mb-3">{{ item.descricao }}</p>
-          <div class="text-headline-small text-secondary">{{ formatarMoeda(item.preco) }}</div>
-          <div class="text-medium-emphasis mt-2">
-            <v-icon icon="mdi-map-marker" size="small" start />{{ item.localRetirada }}
-          </div>
-        </v-card-text>
-        <v-card-actions>
-          <v-chip :color="item.estoque > 0 ? 'success' : 'warning'" size="small">
-            {{ item.estoque > 0 ? `${item.estoque} em estoque` : 'Esgotado' }}
-          </v-chip>
-        </v-card-actions>
-      </v-card>
+      <ItemCard :item="item" @adicionar="adicionar" />
     </v-col>
   </v-row>
 </template>
 
 <script setup>
 import { onMounted, ref } from 'vue'
+import ItemCard from '@/components/ItemCard.vue'
 import { api } from '@/services/api'
+import { useCarrinhoStore } from '@/stores/carrinho'
 import { useNotificacaoStore } from '@/stores/notificacao'
-import { formatarMoeda } from '@/utils/formatar'
 
+const carrinho = useCarrinhoStore()
 const notificacao = useNotificacaoStore()
 const itens = ref([])
+const categorias = ref([])
+const nome = ref('')
+const categoriaId = ref(null)
 const carregando = ref(true)
 
-onMounted(async () => {
+const carregar = async () => {
+  const query = new URLSearchParams({ disponivel: 'true' })
+  if (nome.value) query.set('nome', nome.value)
+  if (categoriaId.value) query.set('categoriaId', categoriaId.value)
+
+  carregando.value = true
   try {
-    itens.value = await api.get('/itens?disponivel=true')
+    itens.value = await api.get(`/itens?${query}`)
   } catch (error) {
     notificacao.erro(error.message)
   } finally {
     carregando.value = false
+  }
+}
+
+const adicionar = item => {
+  if (carrinho.adicionar(item)) {
+    notificacao.sucesso(`${item.nome} adicionado ao carrinho`)
+  } else {
+    notificacao.erro('Você já colocou todo o estoque no carrinho')
+  }
+}
+
+onMounted(async () => {
+  carregar()
+  try {
+    categorias.value = await api.get('/categorias')
+  } catch (error) {
+    notificacao.erro(error.message)
   }
 })
 </script>
