@@ -8,7 +8,7 @@ FACET-SNP-310 – Trabalho Final (2026.2)
 
 ## Tema, entidades e funcionalidades
 
-Loja da Atlética Cyber: cadastro dos itens vendidos pela atlética (vestuário, ingressos, acessórios) e das categorias.
+Loja da Atlética Cyber: os clientes veem os itens (vestuário, ingressos, acessórios) e montam o carrinho, e o administrador gerencia itens e categorias.
 
 | Entidade | Campos além do `id` |
 | --- | --- |
@@ -21,8 +21,10 @@ Funcionalidades:
 
 - Login com JWT, logout e sessão mantida após recarregar a página
 - Telas privadas protegidas por `router.beforeEach`
-- Vitrine com os itens disponíveis
-- CRUD completo de itens e de categorias
+- Cadastro de cliente
+- Loja com os itens disponíveis, busca por nome e categoria
+- Carrinho de compras (guardado no navegador, sem pagamento)
+- CRUD completo de itens e de categorias, restrito ao administrador
 - Busca de itens por nome, categoria e situação (filtros feitos pela API)
 - Preenchimento do local de retirada pelo CEP com a API pública [ViaCEP](https://viacep.com.br)
 - Validação dos formulários e também no servidor
@@ -33,7 +35,14 @@ Tecnologias: Vue 3, Vite, Vue Router, Pinia, Vuetify, vee-validate, Node.js, Exp
 
 **Opção A (JWT próprio).** A senha é gravada como hash bcrypt, e o token expira em 1 hora.
 
-Usuário de teste (fictício), criado pelo `schema.sql`:
+Há dois perfis. Todos precisam de login para ver a loja.
+
+| Perfil | Como é criado | Pode |
+| --- | --- | --- |
+| Administrador | pelo `schema.sql` | usar a loja e fazer o CRUD de itens e categorias |
+| Cliente | pela tela "Criar conta" | usar a loja e o carrinho |
+
+**Para testar os CRUDs, entre com o administrador** (usuário fictício):
 
 - E-mail: `admin@cyber.com`
 - Senha: `123456`
@@ -83,16 +92,17 @@ Base: `http://localhost:3001`. As rotas com token exigem o cabeçalho `Authoriza
 | Método | Caminho | Descrição | Token |
 | --- | --- | --- | --- |
 | POST | `/login` | Recebe `email` e `senha`, devolve o token | Não |
+| POST | `/usuarios` | Cadastra um cliente (`nome`, `email`, `senha`) | Não |
 | GET | `/itens` | Lista itens (aceita filtros) | Sim |
 | GET | `/itens/:id` | Busca um item | Sim |
-| POST | `/itens` | Cadastra um item | Sim |
-| PUT | `/itens/:id` | Atualiza um item | Sim |
-| DELETE | `/itens/:id` | Exclui um item | Sim |
+| POST | `/itens` | Cadastra um item | Sim (admin) |
+| PUT | `/itens/:id` | Atualiza um item | Sim (admin) |
+| DELETE | `/itens/:id` | Exclui um item | Sim (admin) |
 | GET | `/categorias` | Lista categorias | Sim |
 | GET | `/categorias/:id` | Busca uma categoria | Sim |
-| POST | `/categorias` | Cadastra uma categoria | Sim |
-| PUT | `/categorias/:id` | Atualiza uma categoria | Sim |
-| DELETE | `/categorias/:id` | Exclui uma categoria | Sim |
+| POST | `/categorias` | Cadastra uma categoria | Sim (admin) |
+| PUT | `/categorias/:id` | Atualiza uma categoria | Sim (admin) |
+| DELETE | `/categorias/:id` | Exclui uma categoria | Sim (admin) |
 
 Filtros de `GET /itens`, que podem ser combinados:
 
@@ -129,4 +139,4 @@ Corpo de uma categoria:
 }
 ```
 
-Status usados: `200`, `201`, `400` (dados inválidos), `401` (sem token, mal formado ou login errado), `403` (token inválido ou expirado), `404` (não encontrado), `409` (categoria com itens) e `500`.
+Status usados: `200`, `201`, `400` (dados inválidos), `401` (sem token, mal formado ou login errado), `403` (token inválido ou expirado, ou ação só de administrador), `404` (não encontrado), `409` (categoria com itens ou e-mail já cadastrado) e `500`.
