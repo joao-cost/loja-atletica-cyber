@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import db from '../db/mysql.js';
 import { gerarToken } from '../auth/jwt.js';
+import { googleConfigurado, verificarTokenGoogle } from '../auth/firebase.js';
 
 // Resposta comum a qualquer forma de login
 const sessao = (usuario) => ({
@@ -31,4 +32,41 @@ const login = async (req, res) => {
     }
 }
 
-export { login };
+// Recebe o token do Firebase, confere no servidor e devolve o JWT da aplicação
+const loginGoogle = async (req, res) => {
+    if (!googleConfigurado()) {
+        return res.status(503).json({ message: 'Login com Google não configurado no servidor' });
+    }
+
+    const { idToken } = req.body ?? {};
+    if (typeof idToken !== 'string' || !idToken) {
+        return res.status(400).json({ message: 'Token do Google não informado' });
+    }
+
+    let dados;
+    try {
+        dados = await verificarTokenGoogle(idToken);
+    } catch (error) {
+        return res.status(401).json({ message: 'Token do Google inválido ou expirado' });
+    }
+    if (!dados.email || !dados.email_verified || dados.firebase?.sign_in_provider !== 'google.com') {
+        return res.status(401).json({ message: 'Conta Google não verificada' });
+    }
+
+    try {
+        // cria como cliente no primeiro acesso; se já existe, o cargo é mantido.
+        // A senha é apagada: o Google comprovou quem é o dono do e-mail.
+        await db.query(
+            `INSERT INTO usuarios (nome, email) VALUES (?, ?)
+             ON DUPLICATE KEY UPDATE senha_hash = NULL`,
+            [(dados.name || dados.email).slice(0, 100), dados.email]
+        );
+        const [rows] = await db.query('SELECT * FROM usuarios WHERE email = ?', [dados.email]);
+        res.status(200).json(sessao(rows[0]));
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Erro ao fazer login com Google' });
+    }
+}
+
+export { login, loginGoogle };

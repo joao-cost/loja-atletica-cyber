@@ -24,7 +24,7 @@ const requisitar = async (caminho, { method = 'GET', body } = {}) => {
   const dados = await resposta.json().catch(() => ({}))
 
   // token recusado: encerra a sessão e volta ao login
-  if ((resposta.status === 401 || resposta.status === 403) && caminho !== '/login') {
+  if ((resposta.status === 401 || resposta.status === 403) && !caminho.startsWith('/login')) {
     auth.logout()
     router.push('/login')
     throw new Error('Sessão expirada. Faça login novamente.')

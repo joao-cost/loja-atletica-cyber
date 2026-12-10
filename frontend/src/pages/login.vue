@@ -26,6 +26,7 @@
         />
         <v-btn block class="mt-2" color="primary" :loading="carregando" size="large" text="Entrar" type="submit" />
       </v-form>
+      <BotaoGoogle @erro="erro = $event" />
       <v-btn block class="mt-3" text="Criar conta" to="/cadastro" variant="text" />
     </v-card-text>
   </v-card>
@@ -34,6 +35,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import BotaoGoogle from '@/components/BotaoGoogle.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()

@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { obterTokenGoogle } from '@/plugins/firebase'
 import { api } from '@/services/api'
 
 // Lê os dados guardados dentro do JWT (validade e perfil)
@@ -31,12 +32,21 @@ export const useAuthStore = defineStore('auth', () => {
   const isAdmin = computed(() => !!token.value && lerToken(token.value)?.cargo === 'admin')
   const tokenExpirado = () => !(lerToken(token.value || '')?.exp * 1000 > Date.now())
 
-  const login = async (email, senha) => {
-    const dados = await api.post('/login', { email, senha })
+  // guarda o token e o usuário devolvidos pela API
+  const iniciarSessao = dados => {
     token.value = dados.token
     usuario.value = dados.usuario
     localStorage.setItem('token', dados.token)
     localStorage.setItem('usuario', JSON.stringify(dados.usuario))
+  }
+
+  const login = async (email, senha) => {
+    iniciarSessao(await api.post('/login', { email, senha }))
+  }
+
+  const loginGoogle = async () => {
+    const idToken = await obterTokenGoogle()
+    iniciarSessao(await api.post('/login/google', { idToken }))
   }
 
   const cadastrar = async (nome, email, senha) => {
@@ -51,5 +61,5 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('usuario')
   }
 
-  return { token, usuario, isAuthenticated, isAdmin, tokenExpirado, login, cadastrar, logout }
+  return { token, usuario, isAuthenticated, isAdmin, tokenExpirado, login, loginGoogle, cadastrar, logout }
 })
