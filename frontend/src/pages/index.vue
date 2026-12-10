@@ -1,6 +1,15 @@
 <template>
-  <h1 class="text-headline-medium mb-1">Loja</h1>
-  <p class="mb-4 text-medium-emphasis">Itens da atlética disponíveis para venda.</p>
+  <v-card class="banner mb-4" rounded="lg">
+    <div class="d-flex align-center justify-space-between ga-4 px-6 py-4">
+      <div>
+        <h1 class="d-flex mb-2">
+          <img alt="Atlética Cyber - UNEMAT Sinop" class="logotipo" src="/cyber/logotipo.webp">
+        </h1>
+        <p class="text-body-large">Itens da atlética disponíveis para venda.</p>
+      </div>
+      <img alt="" class="d-none d-sm-block" height="200" src="/cyber/gorila.webp">
+    </div>
+  </v-card>
 
   <v-form class="mb-4" @submit.prevent="carregar">
     <v-row>
@@ -70,3 +79,14 @@ onMounted(async () => {
   }
 })
 </script>
+
+<style scoped>
+.banner {
+  background: linear-gradient(120deg, #05060a 40%, #0d4f73);
+}
+
+.logotipo {
+  width: 100%;
+  max-width: 320px;
+}
+</style>

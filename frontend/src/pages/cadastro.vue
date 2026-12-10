@@ -1,7 +1,8 @@
 <template>
   <v-card class="mx-auto mt-8 pa-4" max-width="420">
+    <img alt="" class="d-block mx-auto mb-2" height="96" src="/cyber/cabeca.webp">
     <v-card-title class="text-center">
-      <v-icon icon="mdi-account-plus" start />Criar conta
+      Criar conta
     </v-card-title>
     <v-card-text>
       <v-alert v-if="erro" class="mb-4" :text="erro" type="error" variant="tonal" />

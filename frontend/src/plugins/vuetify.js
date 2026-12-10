@@ -8,10 +8,10 @@ export default createVuetify({
   theme: {
     defaultTheme: 'cyber',
     themes: {
-      // cores da loja
+      // cores da identidade da Atlética Cyber: preto, branco e azul
       cyber: {
         dark: true,
-        colors: { primary: '#7C4DFF', secondary: '#00E5FF', background: '#0F0F17', surface: '#1A1A26' },
+        colors: { primary: '#1884BC', secondary: '#38C0F0', background: '#0B0C10', surface: '#15171D' },
       },
     },
   },

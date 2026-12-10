@@ -1,8 +1,7 @@
 <template>
   <v-card class="mx-auto mt-8 pa-4" max-width="420">
-    <v-card-title class="text-center">
-      <v-icon icon="mdi-shield-star" start />Loja Atlética Cyber
-    </v-card-title>
+    <img alt="Escudo da Atlética Cyber" class="d-block mx-auto mb-2" height="180" src="/cyber/escudo.webp">
+    <v-card-title class="text-center">Loja Atlética Cyber</v-card-title>
     <v-card-text>
       <v-alert v-if="erro" class="mb-4" :text="erro" type="error" variant="tonal" />
       <v-form @submit.prevent="entrar">
