@@ -8,7 +8,7 @@ FACET-SNP-310 – Trabalho Final (2026.2)
 
 ## Tema, entidades e funcionalidades
 
-Loja da Atlética Cyber: os clientes veem os itens (vestuário, ingressos, acessórios) e montam o carrinho, e o administrador gerencia itens e categorias.
+Loja da Atlética Cyber: os clientes veem os itens (vestuário, ingressos, acessórios) e montam o carrinho, e o administrador gerencia itens, categorias e usuários.
 
 | Entidade | Campos além do `id` |
 | --- | --- |
@@ -21,31 +21,46 @@ Funcionalidades:
 
 - Login com JWT, logout e sessão mantida após recarregar a página
 - Telas privadas protegidas por `router.beforeEach`
-- Cadastro de cliente
+- Cadastro de cliente e login com Google (opcional)
 - Loja com os itens disponíveis, busca por nome e categoria
-- Carrinho de compras (guardado no navegador, sem pagamento)
-- CRUD completo de itens e de categorias, restrito ao administrador
+- Carrinho de compras no Pinia (esvazia ao recarregar a página, sem pagamento)
+- CRUD completo de itens, categorias e usuários, restrito ao administrador
 - Busca de itens por nome, categoria e situação (filtros feitos pela API)
 - Preenchimento do local de retirada pelo CEP com a API pública [ViaCEP](https://viacep.com.br)
 - Validação dos formulários e também no servidor
 
-Tecnologias: Vue 3, Vite, Vue Router, Pinia, Vuetify, vee-validate, Node.js, Express, MySQL (`mysql2`), JWT e bcrypt.
+Tecnologias: Vue 3, Vite, Vue Router, Pinia, Vuetify, vee-validate, Node.js, Express, MySQL (`mysql2`), JWT, bcrypt e Firebase Authentication.
 
 ## Autenticação
 
 **Opção A (JWT próprio).** A senha é gravada como hash bcrypt, e o token expira em 1 hora.
 
-Há dois perfis. Todos precisam de login para ver a loja.
+Há dois cargos, guardados na tabela `usuarios`. Todos precisam de login para ver a loja.
 
-| Perfil | Como é criado | Pode |
+| Cargo | Como é criado | Pode |
 | --- | --- | --- |
-| Administrador | pelo `schema.sql` | usar a loja e fazer o CRUD de itens e categorias |
-| Cliente | pela tela "Criar conta" | usar a loja e o carrinho |
+| `admin` | pelo `schema.sql` ou por outro administrador | usar a loja e fazer o CRUD de itens, categorias e usuários |
+| `cliente` | pela tela "Criar conta" ou pelo Google | usar a loja e o carrinho |
 
 **Para testar os CRUDs, entre com o administrador** (usuário fictício):
 
 - E-mail: `admin@cyber.com`
 - Senha: `123456`
+
+### Login com Google (opcional)
+
+A correção não depende disso: sem configurar, o botão do Google não aparece e o login por e-mail e senha funciona normalmente.
+
+1. Crie um projeto em <https://console.firebase.google.com> e ative o provedor **Google** em Authentication.
+2. Confira se `localhost` está em Authentication → Settings → Domínios autorizados.
+3. Registre um app Web e copie os dados para o `frontend/.env` (`VITE_FIREBASE_*`).
+4. Coloque o id do projeto em `FIREBASE_PROJECT_ID` no `backend/.env`.
+
+O front obtém o token do Google, a API confere com `verifyIdToken` e devolve o JWT da aplicação. Para tornar uma conta administradora, use a tela de usuários ou:
+
+```sql
+UPDATE usuarios SET cargo = 'admin' WHERE email = 'seu-email@gmail.com';
+```
 
 ## Como executar
 
@@ -92,7 +107,13 @@ Base: `http://localhost:3001`. As rotas com token exigem o cabeçalho `Authoriza
 | Método | Caminho | Descrição | Token |
 | --- | --- | --- | --- |
 | POST | `/login` | Recebe `email` e `senha`, devolve o token | Não |
+| POST | `/login/google` | Recebe `idToken` do Firebase, devolve o token | Não |
 | POST | `/usuarios` | Cadastra um cliente (`nome`, `email`, `senha`) | Não |
+| GET | `/usuarios` | Lista usuários | Sim (admin) |
+| GET | `/usuarios/:id` | Busca um usuário | Sim (admin) |
+| POST | `/usuarios/admin` | Cadastra um usuário com cargo | Sim (admin) |
+| PUT | `/usuarios/:id` | Atualiza um usuário (senha opcional) | Sim (admin) |
+| DELETE | `/usuarios/:id` | Exclui um usuário | Sim (admin) |
 | GET | `/itens` | Lista itens (aceita filtros) | Sim |
 | GET | `/itens/:id` | Busca um item | Sim |
 | POST | `/itens` | Cadastra um item | Sim (admin) |
