@@ -3,13 +3,17 @@ import { textoValido, inteiroPositivo, lerId, dataValida } from '../utils/valida
 
 const SELECT = `
     SELECT i.id, i.nome, i.descricao, i.preco, i.estoque, i.data_lancamento AS dataLancamento,
-           i.disponivel, i.cep_retirada AS cepRetirada, i.local_retirada AS localRetirada,
+           i.disponivel, i.cep_retirada AS cepRetirada, i.local_retirada AS localRetirada, i.imagem,
            i.categoria_id AS categoriaId, c.nome AS categoriaNome
     FROM itens i
     INNER JOIN categorias c ON c.id = i.categoria_id`;
 
 // o MySQL guarda BOOLEAN como 0/1
 const formatar = (item) => ({ ...item, disponivel: Boolean(item.disponivel) });
+
+// aceita apenas imagem em base64, com no máximo uns 300 KB
+const imagemValida = (valor) => typeof valor === 'string' && valor.length <= 400000
+    && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(valor);
 
 const validar = (body) => {
     const erros = [];
@@ -26,13 +30,15 @@ const validar = (body) => {
     if (typeof body.cepRetirada !== 'string' || !/^\d{8}$/.test(body.cepRetirada)) erros.push('CEP deve ter 8 dígitos');
     if (!textoValido(body.localRetirada, 3, 200)) erros.push('Local de retirada deve ter de 3 a 200 caracteres');
     if (!inteiroPositivo(body.categoriaId)) erros.push('Categoria é obrigatória');
+    // a foto é opcional
+    if (body.imagem && !imagemValida(body.imagem)) erros.push('Imagem inválida ou grande demais');
     return erros;
 }
 
 // Valores na mesma ordem das colunas usadas no INSERT e no UPDATE
 const valores = (body) => [
     body.nome.trim(), body.descricao.trim(), body.preco, body.estoque, body.dataLancamento,
-    body.disponivel, body.cepRetirada, body.localRetirada.trim(), body.categoriaId
+    body.disponivel, body.cepRetirada, body.localRetirada.trim(), body.categoriaId, body.imagem || null
 ];
 
 // Filtros combináveis: ?nome=&categoriaId=&disponivel=
@@ -94,7 +100,7 @@ const cadastrar = async (req, res) => {
     try {
         const [result] = await db.query(
             `INSERT INTO itens (nome, descricao, preco, estoque, data_lancamento, disponivel,
-             cep_retirada, local_retirada, categoria_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             cep_retirada, local_retirada, categoria_id, imagem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             valores(body)
         );
         res.status(201).json({ id: result.insertId, message: 'Item cadastrado com sucesso' });
@@ -118,7 +124,7 @@ const atualizar = async (req, res) => {
     try {
         const [result] = await db.query(
             `UPDATE itens SET nome = ?, descricao = ?, preco = ?, estoque = ?, data_lancamento = ?,
-             disponivel = ?, cep_retirada = ?, local_retirada = ?, categoria_id = ? WHERE id = ?`,
+             disponivel = ?, cep_retirada = ?, local_retirada = ?, categoria_id = ?, imagem = ? WHERE id = ?`,
             [...valores(body), id]
         );
         if (result.affectedRows === 0) return res.status(404).json({ message: 'Item não encontrado' });

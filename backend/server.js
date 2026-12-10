@@ -12,7 +12,7 @@ const app = express();
 
 // middlewares
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '1mb' })); // a foto do item vai dentro do JSON
 app.use('/', index);
 
 // rota inexistente
@@ -24,6 +24,9 @@ app.use((req, res) => {
 app.use((error, req, res, next) => {
     if (error.type === 'entity.parse.failed') {
         return res.status(400).json({ message: 'JSON inválido' });
+    }
+    if (error.type === 'entity.too.large') {
+        return res.status(413).json({ message: 'Requisição grande demais' });
     }
     console.error(error);
     res.status(error.status || 500).json({ message: 'Erro ao processar a requisição' });

@@ -1,5 +1,9 @@
 <template>
   <v-card class="h-100 d-flex flex-column" :subtitle="item.categoriaNome" :title="item.nome">
+    <v-img v-if="item.imagem" :alt="item.nome" class="flex-grow-0 bg-white" height="200" :src="item.imagem" />
+    <div v-else class="d-flex align-center justify-center bg-background" style="height: 200px">
+      <v-icon class="text-disabled" icon="mdi-image-off-outline" size="48" />
+    </div>
     <v-card-text class="flex-grow-1">
       <p class="mb-3">{{ item.descricao }}</p>
       <div class="text-headline-small text-secondary">{{ formatarMoeda(item.preco) }}</div>

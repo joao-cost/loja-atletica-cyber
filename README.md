@@ -12,7 +12,7 @@ Loja da Atlética Cyber: os clientes veem os itens (vestuário, ingressos, acess
 
 | Entidade | Campos além do `id` |
 | --- | --- |
-| **Item** (principal) | nome, descrição, preço (decimal), estoque (inteiro), data de lançamento ou do evento (data), disponível (booleano), CEP e local de retirada, categoria (chave estrangeira) |
+| **Item** (principal) | nome, descrição, preço (decimal), estoque (inteiro), data de lançamento ou do evento (data), disponível (booleano), CEP e local de retirada, foto (opcional), categoria (chave estrangeira) |
 | **Categoria** (secundária) | nome, descrição |
 
 Cada item pertence a uma categoria. Uma categoria com itens não pode ser excluída.
@@ -25,6 +25,7 @@ Funcionalidades:
 - Loja com os itens disponíveis, busca por nome e categoria
 - Carrinho de compras no Pinia (esvazia ao recarregar a página, sem pagamento)
 - CRUD completo de itens, categorias e usuários, restrito ao administrador
+- Foto nos itens: reduzida no navegador e guardada no MySQL (sem serviço de arquivos)
 - Busca de itens por nome, categoria e situação (filtros feitos pela API)
 - Preenchimento do local de retirada pelo CEP com a API pública [ViaCEP](https://viacep.com.br)
 - Validação dos formulários e também no servidor
@@ -150,6 +151,8 @@ Corpo de um item (`POST` e `PUT`):
   "categoriaId": 1
 }
 ```
+
+O campo `imagem` é opcional: um data URL (`data:image/jpeg;base64,...`) de até 400 mil caracteres.
 
 Corpo de uma categoria:
 

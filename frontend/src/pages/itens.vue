@@ -36,6 +36,15 @@
       :mobile="mobile"
       no-data-text="Nenhum item encontrado"
     >
+      <template #item.nome="{ item }">
+        <div class="d-flex align-center ga-3">
+          <v-avatar color="background" rounded="lg" size="40">
+            <v-img v-if="item.imagem" alt="" cover :src="item.imagem" />
+            <v-icon v-else icon="mdi-image-off-outline" size="small" />
+          </v-avatar>
+          {{ item.nome }}
+        </div>
+      </template>
       <template #item.preco="{ item }">{{ formatarMoeda(item.preco) }}</template>
       <template #item.dataLancamento="{ item }">{{ formatarData(item.dataLancamento) }}</template>
       <template #item.disponivel="{ item }">

@@ -50,6 +50,20 @@
               persistent-hint
             />
           </v-col>
+          <v-col cols="12" :sm="imagem ? 8 : 12">
+            <v-file-input
+              accept="image/png,image/jpeg,image/webp"
+              :error-messages="erroImagem"
+              label="Foto do item (opcional)"
+              :loading="processando"
+              prepend-icon="mdi-camera"
+              @update:model-value="escolherImagem"
+            />
+          </v-col>
+          <v-col v-if="imagem" class="text-center" cols="12" sm="4">
+            <v-img alt="Foto do item" height="120" :src="imagem" />
+            <v-btn color="error" size="small" text="Remover foto" variant="text" @click="imagem = null" />
+          </v-col>
           <v-col cols="12">
             <v-switch v-model="disponivel" color="primary" hide-details label="Disponível para venda" />
           </v-col>
@@ -69,6 +83,7 @@
 import { useField, useForm } from 'vee-validate'
 import { ref, watch } from 'vue'
 import { buscarCep } from '@/services/viacep'
+import { reduzirImagem } from '@/utils/imagem'
 
 const props = defineProps({
   item: { type: Object, default: null }, // null = cadastro
@@ -83,7 +98,7 @@ const somenteDigitos = valor => (valor || '').replace(/\D/g, '')
 const { handleSubmit, errors } = useForm({
   initialValues: props.item
     ? { ...props.item }
-    : { nome: '', descricao: '', preco: '', estoque: '', dataLancamento: '', disponivel: true, cepRetirada: '', localRetirada: '', categoriaId: null },
+    : { nome: '', descricao: '', preco: '', estoque: '', dataLancamento: '', disponivel: true, cepRetirada: '', localRetirada: '', categoriaId: null, imagem: null },
   validationSchema: {
     nome: valor => valor?.trim().length >= 3 || 'Informe um nome com pelo menos 3 caracteres',
     descricao: valor => !vazio(valor) || 'Informe a descrição',
@@ -105,6 +120,25 @@ const { value: disponivel } = useField('disponivel')
 const { value: cepRetirada } = useField('cepRetirada')
 const { value: localRetirada } = useField('localRetirada')
 const { value: categoriaId } = useField('categoriaId')
+const { value: imagem } = useField('imagem')
+
+const processando = ref(false)
+const erroImagem = ref('')
+
+const escolherImagem = async selecionado => {
+  const arquivo = Array.isArray(selecionado) ? selecionado[0] : selecionado
+  erroImagem.value = ''
+  if (!arquivo) return
+
+  processando.value = true
+  try {
+    imagem.value = await reduzirImagem(arquivo)
+  } catch (error) {
+    erroImagem.value = error.message
+  } finally {
+    processando.value = false
+  }
+}
 
 const consultando = ref(false)
 const erroCep = ref('')
@@ -146,6 +180,7 @@ const enviar = handleSubmit(valores => {
     cepRetirada: somenteDigitos(valores.cepRetirada),
     localRetirada: valores.localRetirada.trim(),
     categoriaId: valores.categoriaId,
+    imagem: valores.imagem || null,
   })
 })
 </script>
