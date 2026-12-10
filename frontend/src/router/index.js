@@ -11,7 +11,7 @@ const router = createRouter({
 })
 
 const publicas = ['/login', '/cadastro']
-const somenteAdmin = ['/itens', '/categorias']
+const somenteAdmin = ['/itens', '/categorias', '/usuarios']
 
 // Proteção de rotas: só o login e o cadastro são públicos
 router.beforeEach(to => {

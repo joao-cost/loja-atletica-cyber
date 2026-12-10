@@ -22,6 +22,7 @@ const itens = [
   { texto: 'Carrinho', icone: 'mdi-cart', link: '/carrinho' },
   { texto: 'Itens', icone: 'mdi-tshirt-crew', link: '/itens', admin: true },
   { texto: 'Categorias', icone: 'mdi-shape', link: '/categorias', admin: true },
+  { texto: 'Usuários', icone: 'mdi-account-group', link: '/usuarios', admin: true },
 ]
 // o painel aparece apenas para o administrador
 const visiveis = computed(() => itens.filter(item => !item.admin || auth.isAdmin))
