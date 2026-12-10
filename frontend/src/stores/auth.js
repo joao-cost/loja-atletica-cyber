@@ -2,13 +2,13 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { api } from '@/services/api'
 
-// Lê a data de expiração (exp) guardada dentro do JWT
-const expirado = token => {
+// Lê os dados guardados dentro do JWT (validade e perfil)
+const lerToken = token => {
   try {
     const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-    return JSON.parse(atob(base64)).exp * 1000 <= Date.now()
+    return JSON.parse(atob(base64))
   } catch {
-    return true
+    return null
   }
 }
 
@@ -27,7 +27,9 @@ export const useAuthStore = defineStore('auth', () => {
   const usuario = ref(usuarioSalvo())
 
   const isAuthenticated = computed(() => !!token.value)
-  const tokenExpirado = () => !token.value || expirado(token.value)
+  // só controla o que a tela mostra: quem barra de verdade é a API
+  const isAdmin = computed(() => !!token.value && lerToken(token.value)?.admin === true)
+  const tokenExpirado = () => !(lerToken(token.value || '')?.exp * 1000 > Date.now())
 
   const login = async (email, senha) => {
     const dados = await api.post('/login', { email, senha })
@@ -37,6 +39,11 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.setItem('usuario', JSON.stringify(dados.usuario))
   }
 
+  const cadastrar = async (nome, email, senha) => {
+    await api.post('/usuarios', { nome, email, senha })
+    await login(email, senha) // já entra com a conta criada
+  }
+
   const logout = () => {
     token.value = null
     usuario.value = null
@@ -44,5 +51,5 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('usuario')
   }
 
-  return { token, usuario, isAuthenticated, tokenExpirado, login, logout }
+  return { token, usuario, isAuthenticated, isAdmin, tokenExpirado, login, cadastrar, logout }
 })

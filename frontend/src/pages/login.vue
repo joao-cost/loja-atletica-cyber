@@ -26,6 +26,7 @@
         />
         <v-btn block class="mt-2" color="primary" :loading="carregando" size="large" text="Entrar" type="submit" />
       </v-form>
+      <v-btn block class="mt-3" text="Criar conta" to="/cadastro" variant="text" />
     </v-card-text>
   </v-card>
 </template>
