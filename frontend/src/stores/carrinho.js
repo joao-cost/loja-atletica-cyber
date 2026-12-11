@@ -7,6 +7,7 @@ export const useCarrinhoStore = defineStore('carrinho', () => {
   const auth = useAuthStore()
   const itens = ref([])
 
+  // totais que aparecem no carrinho
   const quantidadeTotal = computed(() => itens.value.reduce((soma, i) => soma + i.quantidade, 0))
   const valorTotal = computed(() => itens.value.reduce((soma, i) => soma + i.preco * i.quantidade, 0))
 
@@ -23,6 +24,7 @@ export const useCarrinhoStore = defineStore('carrinho', () => {
     return true
   }
 
+  // nao deixa ficar menos que 1 nem mais que o estoque
   const alterarQuantidade = (id, quantidade) => {
     const item = itens.value.find(i => i.id === id)
     if (!item) return

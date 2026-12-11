@@ -1,6 +1,7 @@
 import db from '../db/mysql.js';
 import { textoValido, inteiroPositivo, lerId, dataValida } from '../utils/validacao.js';
 
+// select base com o nome da categoria junto
 const SELECT = `
     SELECT i.id, i.nome, i.descricao, i.preco, i.estoque, i.data_lancamento AS dataLancamento,
            i.disponivel, i.cep_retirada AS cepRetirada, i.local_retirada AS localRetirada, i.imagem,
@@ -67,6 +68,7 @@ const listar = async (req, res) => {
         parametros.push(disponivel === 'true');
     }
 
+    // se nao tiver filtro nenhum, traz tudo
     const where = condicoes.length ? `WHERE ${condicoes.join(' AND ')}` : '';
 
     try {
