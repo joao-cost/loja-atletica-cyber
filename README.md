@@ -103,7 +103,29 @@ Requisitos: Node.js 22.12 ou superior e MySQL 8.
 
 4. Acesse <http://localhost:3000>.
 
-O `schema.sql` já cria 3 categorias (Vestuário, Ingressos e Acessórios) e alguns itens de exemplo, entre eles um esgotado e indisponível, para testar os filtros da loja.
+O `schema.sql` já cria 3 categorias (Vestuário, Ingressos e Acessórios) e estes itens de exemplo:
+
+| Item | Categoria | Preço | Estoque | Na loja? |
+| --- | --- | --- | --- | --- |
+| Camiseta Oficial Cyber | Vestuário | R$ 59,90 | 40 | sim |
+| Moletom Cyber | Vestuário | R$ 129,90 | 25 | sim |
+| Ingresso Festa Cyber | Ingressos | R$ 35,00 | 200 | sim |
+| Ingresso Intercursos Cyber | Ingressos | R$ 20,00 | 150 | sim |
+| Boné Cyber | Acessórios | R$ 49,90 | 3 | sim |
+| Tirante Cyber | Acessórios | R$ 15,00 | 80 | sim |
+| Caneca Cyber 850ml | Acessórios | R$ 45,50 | 0 | não (indisponível) |
+
+A loja mostra só os itens disponíveis; a caneca aparece apenas na tela de itens do administrador.
+
+### Roteiro rápido de teste
+
+1. Entre com o administrador (`admin@cyber.com` / `123456`).
+2. Em **Categorias**, clique em **Nova categoria** e cadastre uma.
+3. Em **Itens**, clique em **Novo item**, escolha a categoria nova e preencha o CEP para ver o local de retirada ser preenchido.
+4. Tente excluir a categoria que agora tem item: a API não deixa (409).
+5. Saia, clique em **Criar conta** na tela de login e cadastre um cliente.
+6. Como cliente, adicione itens ao carrinho e mude as quantidades. O Boné Cyber só deixa colocar 3, que é o estoque.
+7. Confira que o cliente não vê o menu de Itens, Categorias e Usuários.
 
 ### Problemas comuns
 
