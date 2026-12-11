@@ -4,7 +4,7 @@ FACET-SNP-310 – Trabalho Final (2026.2)
 
 ## Integrantes
 
-- Fellipe Melhoranca Bicalho Tomasella
+- Fellipe Melhoranca Bicalho Tomasella – [@Fellipe-Tomasella](https://github.com/Fellipe-Tomasella)
 - Inglid Pablina de Almeida Sandeski – [@inglid-sandeski](https://github.com/inglid-sandeski)
 - João Vitor de Souza Costa – [@joao-cost](https://github.com/joao-cost)
 
