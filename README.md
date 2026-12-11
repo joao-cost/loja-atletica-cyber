@@ -103,6 +103,16 @@ Requisitos: Node.js 22.12 ou superior e MySQL 8.
 
 4. Acesse <http://localhost:3000>.
 
+O `schema.sql` já cria 3 categorias (Vestuário, Ingressos e Acessórios) e alguns itens de exemplo, entre eles um esgotado e indisponível, para testar os filtros da loja.
+
+### Problemas comuns
+
+- **A API fecha com "Defina JWT_SECRET no arquivo .env"**: falta copiar o `.env.example` para `.env` no back-end.
+- **`Access denied for user` no terminal da API ao fazer login**: confira `DB_USER` e `DB_PASSWORD` no `backend/.env`.
+- **`Unknown database 'loja_cyber'` no terminal da API**: o passo 1 não foi executado; rode o `schema.sql`.
+- **A loja abre, mas não carrega os itens**: veja se a API está rodando na porta 3001 e se `VITE_API_URL` no `frontend/.env` aponta para ela.
+- **Porta já em uso (`EADDRINUSE`)**: feche o outro processo ou troque `PORT` no `backend/.env` (e ajuste o `VITE_API_URL`).
+
 ## Rotas da API
 
 Base: `http://localhost:3001`. As rotas com token exigem o cabeçalho `Authorization: Bearer <token>`.
