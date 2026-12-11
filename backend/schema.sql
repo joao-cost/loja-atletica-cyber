@@ -20,8 +20,8 @@ CREATE TABLE IF NOT EXISTS categorias (
 
 CREATE TABLE IF NOT EXISTS itens (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(120) NOT NULL,
-    descricao VARCHAR(510) NOT NULL,
+    nome VARCHAR(100) NOT NULL,
+    descricao VARCHAR(500) NOT NULL,
     preco DECIMAL(10,2) NOT NULL DEFAULT 0,
     estoque INT NOT NULL DEFAULT 0,
     data_lancamento DATE NOT NULL,
@@ -42,9 +42,11 @@ INSERT IGNORE INTO usuarios (id, nome, email, cargo, senha_hash) VALUES
 INSERT IGNORE INTO categorias (id, nome, descricao) VALUES
     (1, 'Vestuário', 'Camisetas, moletons e uniformes da atlética'),
     (2, 'Ingressos', 'Entradas para festas e eventos'),
-    (3, 'Acessórios', 'Canecas, tirantes e outros itens');
+    (3, 'Acessórios', 'Canecas, tirantes, bonés e outros itens');
 
 INSERT IGNORE INTO itens (id, nome, descricao, preco, estoque, data_lancamento, disponivel, cep_retirada, local_retirada, categoria_id) VALUES
-    (1, 'Camiseta Oficial Cyber', 'Camiseta preta logo da atlética.', 59.90, 40, '2026-08-10', TRUE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 1),
-    (2, 'Ingresso Festa Cyber', 'Entrada - primeiro lote.', 35.00, 200, '2027-03-20', TRUE, '78550000', 'Portaria do evento, Sinop - MT', 2),
-    (3, 'Caneca Cyber 850ml', 'Caneca personalizada com tirante.', 45.50, 0, '2026-05-02', FALSE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 3);
+    (1, 'Camiseta Oficial Cyber', 'Camiseta preta de algodão com o logo da atlética na frente. Tamanhos P ao GG.', 59.90, 40, '2026-08-10', TRUE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 1),
+    (2, 'Ingresso Festa Cyber', 'Entrada para a festa da Cyber, primeiro lote. Apresentar documento com foto na portaria.', 35.00, 200, '2027-03-20', TRUE, '78550000', 'Portaria do evento, Sinop - MT', 2),
+    (3, 'Caneca Cyber 850ml', 'Caneca de alumínio personalizada, acompanha tirante. Esgotada no momento.', 45.50, 0, '2026-05-02', FALSE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 3),
+    (4, 'Moletom Cyber', 'Moletom preto com capuz e bordado do gorila nas costas. Tamanhos P ao GG.', 129.90, 25, '2026-06-15', TRUE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 1),
+    (5, 'Tirante Cyber', 'Tirante de tecido com o nome da atlética, para crachá ou caneca.', 15.00, 80, '2026-04-01', TRUE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 3);
