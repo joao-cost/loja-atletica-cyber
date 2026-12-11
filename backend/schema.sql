@@ -20,8 +20,8 @@ CREATE TABLE IF NOT EXISTS categorias (
 
 CREATE TABLE IF NOT EXISTS itens (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL,
-    descricao VARCHAR(500) NOT NULL,
+    nome VARCHAR(120) NOT NULL,
+    descricao VARCHAR(510) NOT NULL,
     preco DECIMAL(10,2) NOT NULL DEFAULT 0,
     estoque INT NOT NULL DEFAULT 0,
     data_lancamento DATE NOT NULL,
@@ -45,6 +45,6 @@ INSERT IGNORE INTO categorias (id, nome, descricao) VALUES
     (3, 'Acessórios', 'Canecas, tirantes e outros itens');
 
 INSERT IGNORE INTO itens (id, nome, descricao, preco, estoque, data_lancamento, disponivel, cep_retirada, local_retirada, categoria_id) VALUES
-    (1, 'Camiseta Oficial Cyber', 'Camiseta preta com o logo da atlética.', 59.90, 40, '2026-08-10', TRUE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 1),
-    (2, 'Ingresso Festa Cyber', 'Entrada do primeiro lote.', 35.00, 200, '2027-03-20', TRUE, '78550000', 'Portaria do evento, Sinop - MT', 2),
+    (1, 'Camiseta Oficial Cyber', 'Camiseta preta logo da atlética.', 59.90, 40, '2026-08-10', TRUE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 1),
+    (2, 'Ingresso Festa Cyber', 'Entrada - primeiro lote.', 35.00, 200, '2027-03-20', TRUE, '78550000', 'Portaria do evento, Sinop - MT', 2),
     (3, 'Caneca Cyber 850ml', 'Caneca personalizada com tirante.', 45.50, 0, '2026-05-02', FALSE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 3);
