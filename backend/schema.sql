@@ -49,4 +49,6 @@ INSERT IGNORE INTO itens (id, nome, descricao, preco, estoque, data_lancamento, 
     (2, 'Ingresso Festa Cyber', 'Entrada para a festa da Cyber, primeiro lote. Apresentar documento com foto na portaria.', 35.00, 200, '2027-03-20', TRUE, '78550000', 'Portaria do evento, Sinop - MT', 2),
     (3, 'Caneca Cyber 850ml', 'Caneca de alumínio personalizada, acompanha tirante. Esgotada no momento.', 45.50, 0, '2026-05-02', FALSE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 3),
     (4, 'Moletom Cyber', 'Moletom preto com capuz e bordado do gorila nas costas. Tamanhos P ao GG.', 129.90, 25, '2026-06-15', TRUE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 1),
-    (5, 'Tirante Cyber', 'Tirante de tecido com o nome da atlética, para crachá ou caneca.', 15.00, 80, '2026-04-01', TRUE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 3);
+    (5, 'Tirante Cyber', 'Tirante de tecido com o nome da atlética, para crachá ou caneca.', 15.00, 80, '2026-04-01', TRUE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 3),
+    (6, 'Ingresso Intercursos Cyber', 'Entrada para os jogos do intercursos, válida para todos os dias do evento.', 20.00, 150, '2027-05-08', TRUE, '78550000', 'Ginásio da UNEMAT, Sinop - MT', 2),
+    (7, 'Boné Cyber', 'Boné preto aba curva com o escudo da atlética bordado na frente.', 49.90, 3, '2026-07-01', TRUE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 3);
