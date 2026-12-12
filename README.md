@@ -17,7 +17,7 @@ Loja da Atlética Cyber: os clientes veem os itens (vestuário, ingressos, acess
 | **Item** (principal) | nome, descrição, preço (decimal), estoque (inteiro), data de lançamento ou do evento (data), disponível (booleano), CEP e local de retirada, foto (opcional), categoria (chave estrangeira) |
 | **Categoria** (secundária) | nome, descrição |
 
-Cada item pertence a uma categoria. Uma categoria com itens não pode ser excluída.
+Cada item pertence a uma categoria. Uma categoria com itens não pode ser excluída, e não pode haver duas categorias com o mesmo nome. A tela de categorias mostra quantos itens cada uma tem.
 
 Funcionalidades:
 
@@ -157,7 +157,7 @@ Base: `http://localhost:3001`. As rotas com token exigem o cabeçalho `Authoriza
 | POST | `/itens` | Cadastra um item | Sim (admin) |
 | PUT | `/itens/:id` | Atualiza um item | Sim (admin) |
 | DELETE | `/itens/:id` | Exclui um item | Sim (admin) |
-| GET | `/categorias` | Lista categorias | Sim |
+| GET | `/categorias` | Lista categorias, com o total de itens de cada uma (`totalItens`) | Sim |
 | GET | `/categorias/:id` | Busca uma categoria | Sim |
 | POST | `/categorias` | Cadastra uma categoria | Sim (admin) |
 | PUT | `/categorias/:id` | Atualiza uma categoria | Sim (admin) |
@@ -200,4 +200,4 @@ Corpo de uma categoria:
 }
 ```
 
-Status usados: `200`, `201`, `400` (dados inválidos), `401` (sem token, mal formado ou login errado), `403` (token inválido ou expirado, ou ação só de administrador), `404` (não encontrado), `409` (categoria com itens ou e-mail já cadastrado) e `500`.
+Status usados: `200`, `201`, `400` (dados inválidos), `401` (sem token, mal formado ou login errado), `403` (token inválido ou expirado, ou ação só de administrador), `404` (não encontrado), `409` (categoria com itens, nome de categoria repetido ou e-mail já cadastrado) e `500`.
