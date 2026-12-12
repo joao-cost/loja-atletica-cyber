@@ -46,6 +46,7 @@ const { mobile } = useDisplay()
 const headers = [
   { title: 'Nome', key: 'nome' },
   { title: 'Descrição', key: 'descricao' },
+  { title: 'Itens', key: 'totalItens', align: 'center' },
   { title: 'Ações', key: 'acoes', align: 'end', sortable: false },
 ]
 
