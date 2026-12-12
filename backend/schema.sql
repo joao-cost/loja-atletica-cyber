@@ -51,4 +51,5 @@ INSERT IGNORE INTO itens (id, nome, descricao, preco, estoque, data_lancamento, 
     (4, 'Moletom Cyber', 'Moletom preto com capuz e bordado do gorila nas costas. Tamanhos P ao GG.', 129.90, 25, '2026-06-15', TRUE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 1),
     (5, 'Tirante Cyber', 'Tirante de tecido com o nome da atlética, para crachá ou caneca.', 15.00, 80, '2026-04-01', TRUE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 3),
     (6, 'Ingresso Intercursos Cyber', 'Entrada para os jogos do intercursos, válida para todos os dias do evento.', 20.00, 150, '2027-05-08', TRUE, '78550000', 'Ginásio da UNEMAT, Sinop - MT', 2),
-    (7, 'Boné Cyber', 'Boné preto aba curva com o escudo da atlética bordado na frente.', 49.90, 3, '2026-07-01', TRUE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 3);
+    (7, 'Boné Cyber', 'Boné preto aba curva com o escudo da atlética bordado na frente.', 49.90, 3, '2026-07-01', TRUE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 3),
+    (8, 'Garrafa Térmica Cyber', 'Garrafa térmica de inox 500ml com o logo da atlética. Mantém a bebida gelada por até 12h.', 39.90, 30, '2026-09-01', TRUE, '78550000', 'Sala da atlética - UNEMAT, Sinop - MT', 3);
