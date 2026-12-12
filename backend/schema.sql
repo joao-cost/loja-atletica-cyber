@@ -33,10 +33,12 @@ CREATE TABLE IF NOT EXISTS itens (
     CONSTRAINT fk_itens_categoria FOREIGN KEY (categoria_id) REFERENCES categorias (id)
 );
 
--- Administrador (fictício): admin@cyber.com / 123456 (senha gravada como hash bcrypt)
+-- Administrador e cliente (fictícios), ambos com a senha 123456 (gravada como hash bcrypt):
+-- admin@cyber.com (admin) e cliente@cyber.com (cliente)
 -- Quem se cadastra pela aplicação é sempre cliente; o cargo é alterado por um administrador
 INSERT IGNORE INTO usuarios (id, nome, email, cargo, senha_hash) VALUES
-    (1, 'Diretoria Cyber', 'admin@cyber.com', 'admin', '$2b$10$beQaKR39Sac5pXqlxiHO.uhBHW8h/DX4cEY1uN56AI/4DWXvw6Hwu');
+    (1, 'Diretoria Cyber', 'admin@cyber.com', 'admin', '$2b$10$beQaKR39Sac5pXqlxiHO.uhBHW8h/DX4cEY1uN56AI/4DWXvw6Hwu'),
+    (2, 'Aluno Cyber', 'cliente@cyber.com', 'cliente', '$2b$10$beQaKR39Sac5pXqlxiHO.uhBHW8h/DX4cEY1uN56AI/4DWXvw6Hwu');
 
 -- Dados de exemplo
 INSERT IGNORE INTO categorias (id, nome, descricao) VALUES
