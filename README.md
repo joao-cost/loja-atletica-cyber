@@ -50,6 +50,8 @@ Há dois cargos, guardados na tabela `usuarios`. Todos precisam de login para ve
 - E-mail: `admin@cyber.com`
 - Senha: `123456`
 
+Para testar como cliente, já existe um cliente fictício: `cliente@cyber.com`, também com a senha `123456`.
+
 ### Login com Google (opcional)
 
 A correção não depende disso: sem configurar, o botão do Google não aparece e o login por e-mail e senha funciona normalmente.
@@ -113,6 +115,7 @@ O `schema.sql` já cria 3 categorias (Vestuário, Ingressos e Acessórios) e est
 | Ingresso Intercursos Cyber | Ingressos | R$ 20,00 | 150 | sim |
 | Boné Cyber | Acessórios | R$ 49,90 | 3 | sim |
 | Tirante Cyber | Acessórios | R$ 15,00 | 80 | sim |
+| Garrafa Térmica Cyber | Acessórios | R$ 39,90 | 30 | sim |
 | Caneca Cyber 850ml | Acessórios | R$ 45,50 | 0 | não (indisponível) |
 
 A loja mostra só os itens disponíveis; a caneca aparece apenas na tela de itens do administrador.
@@ -123,7 +126,7 @@ A loja mostra só os itens disponíveis; a caneca aparece apenas na tela de iten
 2. Em **Categorias**, clique em **Nova categoria** e cadastre uma.
 3. Em **Itens**, clique em **Novo item**, escolha a categoria nova e preencha o CEP para ver o local de retirada ser preenchido.
 4. Tente excluir a categoria que agora tem item: a API não deixa (409).
-5. Saia, clique em **Criar conta** na tela de login e cadastre um cliente.
+5. Saia e entre com o cliente de teste (`cliente@cyber.com` / `123456`), ou clique em **Criar conta** na tela de login e cadastre um cliente novo.
 6. Como cliente, adicione itens ao carrinho e mude as quantidades. O Boné Cyber só deixa colocar 3, que é o estoque.
 7. Confira que o cliente não vê o menu de Itens, Categorias e Usuários.
 
