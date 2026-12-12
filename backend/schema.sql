@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
 
 CREATE TABLE IF NOT EXISTS categorias (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(60) NOT NULL,
+    nome VARCHAR(60) NOT NULL UNIQUE, -- não deixa repetir o nome da categoria
     descricao VARCHAR(200) NOT NULL
 );
 
