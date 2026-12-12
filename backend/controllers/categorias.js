@@ -53,6 +53,10 @@ const cadastrar = async (req, res) => {
         );
         res.status(201).json({ id: result.insertId, message: 'Categoria cadastrada com sucesso' });
     } catch (error) {
+        // o nome da categoria é único no banco
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({ message: 'Já existe uma categoria com esse nome' });
+        }
         console.error(error);
         res.status(500).json({ message: 'Erro ao cadastrar categoria' });
     }
@@ -74,6 +78,9 @@ const atualizar = async (req, res) => {
         if (result.affectedRows === 0) return res.status(404).json({ message: 'Categoria não encontrada' });
         res.status(200).json({ message: 'Categoria atualizada com sucesso' });
     } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({ message: 'Já existe uma categoria com esse nome' });
+        }
         console.error(error);
         res.status(500).json({ message: 'Erro ao atualizar categoria' });
     }
