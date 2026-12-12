@@ -13,7 +13,13 @@ const validar = (body) => {
 
 const listar = async (req, res) => {
     try {
-        const [rows] = await db.query(`${SELECT} ORDER BY nome`);
+        // traz junto quantos itens cada categoria tem
+        const [rows] = await db.query(`
+            SELECT c.id, c.nome, c.descricao, COUNT(i.id) AS totalItens
+            FROM categorias c
+            LEFT JOIN itens i ON i.categoria_id = c.id
+            GROUP BY c.id, c.nome, c.descricao
+            ORDER BY c.nome`);
         res.status(200).json(rows);
     } catch (error) {
         console.error(error);
