@@ -3,6 +3,7 @@
 import 'dotenv/config';
 import fs from 'node:fs';
 import mysql from 'mysql2/promise';
+import bcrypt from 'bcryptjs';
 
 const conectar = () => mysql.createConnection({
     host: process.env.DB_HOST,
@@ -31,6 +32,30 @@ const [tabelas] = await conexao.query(
 if (tabelas.length === 0) {
     await conexao.query(fs.readFileSync('schema.sql', 'utf8'));
     console.log('Banco criado pelo schema.sql');
+}
+// banco criado por uma versão sem cargos ganha a coluna
+const [colunas] = await conexao.query("SHOW COLUMNS FROM loja_cyber.usuarios LIKE 'cargo'");
+if (colunas.length === 0) {
+    await conexao.query(
+        "ALTER TABLE loja_cyber.usuarios ADD cargo ENUM('admin', 'cliente') NOT NULL DEFAULT 'cliente'"
+    );
+}
+
+// No site publicado o administrador não pode ser o de exemplo, cuja senha está no README
+const { ADMIN_EMAIL, ADMIN_SENHA } = process.env;
+if (ADMIN_EMAIL && ADMIN_SENHA) {
+    const hash = await bcrypt.hash(ADMIN_SENHA, 10);
+    await conexao.query(
+        `INSERT INTO loja_cyber.usuarios (nome, email, cargo, senha_hash) VALUES ('Diretoria Cyber', ?, 'admin', ?)
+         ON DUPLICATE KEY UPDATE cargo = 'admin', senha_hash = ?`,
+        [ADMIN_EMAIL, hash, hash]
+    );
+    if (ADMIN_EMAIL !== 'admin@cyber.com') {
+        await conexao.query("DELETE FROM loja_cyber.usuarios WHERE email = 'admin@cyber.com'");
+    }
+    console.log('Administrador do site configurado');
+} else {
+    console.log('ATENÇÃO: defina ADMIN_EMAIL e ADMIN_SENHA para trocar o administrador de exemplo');
 }
 await conexao.end();
 

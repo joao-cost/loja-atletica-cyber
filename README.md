@@ -216,4 +216,4 @@ A pasta [deploy/](deploy/) tem a stack de produção (Docker Swarm com Traefik),
 
 3. No Portainer, crie uma stack com [deploy/cyberloja.yaml](deploy/cyberloja.yaml) e carregue o `deploy/.env` nas variáveis.
 
-Na primeira subida, o back-end cria as tabelas pelo `schema.sql`.
+Na primeira subida, o back-end cria as tabelas pelo `schema.sql`. Com `ADMIN_EMAIL` e `ADMIN_SENHA` preenchidos, o administrador de exemplo é substituído por essa conta.
