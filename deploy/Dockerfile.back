@@ -1,7 +1,5 @@
 # Back-end (Express). Gere a partir da raiz do projeto:
 #   docker build -f deploy/Dockerfile.back -t USUARIO/lojinha-cyber:back .
-# Se um antivírus intercepta o HTTPS (ex.: Avast), acrescente:
-#   --secret id=ca,src=caminho/do/certificado.pem
 FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production
