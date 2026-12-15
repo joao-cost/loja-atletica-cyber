@@ -173,7 +173,7 @@ Corpo de um item (`POST` e `PUT`):
 }
 ```
 
-O campo `imagem` é opcional: o link (`http` ou `https`) de uma foto, com até 500 caracteres.
+O campo `imagem` é opcional: o link (`http` ou `https`) de uma foto, com até 500 caracteres. Os itens de exemplo usam as fotos de `frontend/public/produtos/`.
 
 Corpo de uma categoria:
 

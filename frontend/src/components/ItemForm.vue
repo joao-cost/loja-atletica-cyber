@@ -91,7 +91,8 @@ const emit = defineEmits(['salvar', 'cancelar'])
 const vazio = valor => valor === null || valor === undefined || String(valor).trim() === ''
 const somenteDigitos = valor => (valor || '').replace(/\D/g, '')
 
-const linkValido = valor => /^https?:\/\/\S+$/i.test((valor || '').trim())
+// link da internet ou uma das fotos de exemplo, em /produtos/
+const linkValido = valor => /^(https?:\/\/\S+|\/produtos\/[\w-]+\.webp)$/i.test((valor || '').trim())
 
 const { handleSubmit, errors } = useForm({
   initialValues: props.item

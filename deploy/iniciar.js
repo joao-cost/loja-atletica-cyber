@@ -41,6 +41,14 @@ if (colunas.length === 0) {
     );
 }
 
+// banco criado antes das fotos de exemplo: preenche uma única vez
+const [[{ comFoto }]] = await conexao.query('SELECT COUNT(*) AS comFoto FROM loja_cyber.itens WHERE imagem LIKE "/produtos/%"');
+if (comFoto === 0) {
+    for (const [id, foto] of [[1, 'camiseta'], [2, 'ingresso-festa'], [3, 'caneca'], [4, 'moletom'], [5, 'tirante'], [6, 'ingresso-intercursos'], [7, 'bone'], [8, 'garrafa']]) {
+        await conexao.query('UPDATE loja_cyber.itens SET imagem = ? WHERE id = ? AND imagem IS NULL', [`/produtos/${foto}.webp`, id]);
+    }
+}
+
 // No site publicado o administrador não pode ser o de exemplo, cuja senha está no README
 const { ADMIN_EMAIL, ADMIN_SENHA } = process.env;
 if (ADMIN_EMAIL && ADMIN_SENHA) {

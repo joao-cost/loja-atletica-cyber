@@ -12,9 +12,9 @@ const SELECT = `
 // o MySQL guarda BOOLEAN como 0/1
 const formatar = (item) => ({ ...item, disponivel: Boolean(item.disponivel) });
 
-// a foto é um link da internet (http ou https)
+// a foto é um link da internet (http ou https) ou uma das fotos de exemplo do front (/produtos/)
 const linkValido = (valor) => typeof valor === 'string' && valor.length <= 500
-    && /^https?:\/\/\S+$/i.test(valor);
+    && /^(https?:\/\/\S+|\/produtos\/[\w-]+\.webp)$/i.test(valor);
 
 const validar = (body) => {
     const erros = [];

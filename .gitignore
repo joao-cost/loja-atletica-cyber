@@ -15,3 +15,7 @@ Thumbs.db
 
 # arquivo de entrega (enviado pelo SIGAA)
 /*.txt
+
+# arquivos originais das fotos dos produtos (a loja usa os .webp)
+frontend/public/produtos/*.png
+frontend/public/produtos/*.zip

@@ -8,3 +8,5 @@
 # artes originais (a loja usa apenas frontend/public/cyber)
 frontend/public/*.png
 frontend/public/*.jpg
+frontend/public/produtos/*.png
+frontend/public/produtos/*.zip
