@@ -12,3 +12,6 @@ dist/
 Thumbs.db
 # enunciado da disciplina
 *.pdf
+
+# arquivo de entrega (enviado pelo SIGAA)
+/*.txt
