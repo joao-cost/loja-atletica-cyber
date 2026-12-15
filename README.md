@@ -201,7 +201,7 @@ A pasta [deploy/](deploy/) tem a stack de produção (Docker Swarm com Traefik),
 | --- | --- | --- |
 | `cyber-front` | nginx com o Vue compilado; repassa `/api` ao back-end | 80 (exposta pelo Traefik) |
 | `cyber-back` | API Express | 3001 (rede interna) |
-| `cyber-db` | MySQL 8.0 oficial | 3306 (rede interna) |
+| `cyber-db` | Percona Server 8.0 (compatível com MySQL) | 3306 (rede interna) |
 
 1. Copie `deploy/.env.example` para `deploy/.env` e preencha.
 2. Gere e envie as imagens, na raiz do repositório:
