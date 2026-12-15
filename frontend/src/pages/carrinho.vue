@@ -16,6 +16,13 @@
         :subtitle="`${formatarMoeda(item.preco)} cada`"
         :title="item.nome"
       >
+        <template #prepend>
+          <v-sheet class="d-flex align-center justify-center mr-4 overflow-hidden" :color="item.imagem ? 'white' : 'background'" height="80" rounded="lg" width="96">
+            <v-img v-if="item.imagem" :alt="item.nome" height="80" :src="item.imagem" />
+            <v-icon v-else class="text-disabled" icon="mdi-image-off-outline" />
+          </v-sheet>
+        </template>
+
         <div class="d-flex flex-wrap align-center ga-2 mt-2">
           <v-btn aria-label="Diminuir" :disabled="item.quantidade <= 1" color="primary" icon="mdi-minus" size="small" variant="flat" @click="carrinho.alterarQuantidade(item.id, item.quantidade - 1)" />
           <span class="quantidade">{{ item.quantidade }}</span>

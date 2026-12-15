@@ -19,7 +19,7 @@ export const useCarrinhoStore = defineStore('carrinho', () => {
     if (existente) {
       existente.quantidade++
     } else {
-      itens.value.push({ id: item.id, nome: item.nome, preco: item.preco, estoque: item.estoque, quantidade: 1 })
+      itens.value.push({ id: item.id, nome: item.nome, imagem: item.imagem, preco: item.preco, estoque: item.estoque, quantidade: 1 })
     }
     return true
   }
@@ -44,7 +44,7 @@ export const useCarrinhoStore = defineStore('carrinho', () => {
     itens.value = itens.value.flatMap(item => {
       const atual = disponiveis.find(d => d.id === item.id)
       if (!atual || atual.estoque === 0) return []
-      return [{ id: atual.id, nome: atual.nome, preco: atual.preco, estoque: atual.estoque, quantidade: Math.min(item.quantidade, atual.estoque) }]
+      return [{ id: atual.id, nome: atual.nome, imagem: atual.imagem, preco: atual.preco, estoque: atual.estoque, quantidade: Math.min(item.quantidade, atual.estoque) }]
     })
   }
 
