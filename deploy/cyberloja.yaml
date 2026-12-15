@@ -2,7 +2,7 @@ version: "3.7"
 # Stack da Loja Atlética Cyber (Docker Swarm + Traefik)
 #   cyber-front  nginx com o Vue          porta 80   (única exposta, pelo Traefik)
 #   cyber-back   API Express              porta 3001 (rede interna)
-#   cyber-db     Percona 8.0              porta 3306 (rede interna), imagem Percona
+#   cyber-db     MySQL 8.0                porta 3306 (rede interna)
 # Os valores ${...} vêm das variáveis da stack (modelo em deploy/.env.example)
 services:
 
@@ -45,7 +45,7 @@ services:
       replicas: 1
 
   cyber-db:
-    image: percona/percona-server:8.0
+    image: mysql:8.0
     command: --character-set-server=utf8mb4
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -53,7 +53,7 @@ services:
       MYSQL_USER: ${DB_USER}
       MYSQL_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - cyberloja_percona:/var/lib/mysql
+      - cyberloja_mysql:/var/lib/mysql
     networks:
       - interna
     deploy:
@@ -63,7 +63,7 @@ services:
         constraints: [node.role == manager]
 
 volumes:
-  cyberloja_percona:
+  cyberloja_mysql:
 
 networks:
   interna:
