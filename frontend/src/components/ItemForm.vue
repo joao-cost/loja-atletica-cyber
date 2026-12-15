@@ -80,7 +80,6 @@
 <script setup>
 import { useField, useForm } from 'vee-validate'
 import { computed, ref, watch } from 'vue'
-import { buscarCep } from '@/services/viacep'
 
 const props = defineProps({
   item: { type: Object, default: null }, // null = cadastro
@@ -124,6 +123,21 @@ const { value: imagem } = useField('imagem')
 
 // a prévia só aparece quando o campo tem um link
 const temFoto = computed(() => linkValido(imagem.value))
+
+// API pública externa: https://viacep.com.br
+const buscarCep = async cep => {
+  let resposta
+  try {
+    resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`, { signal: AbortSignal.timeout(8000) })
+  } catch {
+    throw new Error('Não foi possível consultar o ViaCEP')
+  }
+  if (!resposta.ok) throw new Error('Não foi possível consultar o ViaCEP')
+
+  const dados = await resposta.json()
+  if (dados.erro) throw new Error('CEP não encontrado')
+  return dados
+}
 
 const consultando = ref(false)
 const erroCep = ref('')

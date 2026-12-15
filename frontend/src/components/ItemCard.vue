@@ -29,7 +29,7 @@
 </template>
 
 <script setup>
-import { formatarMoeda } from '@/utils/formatar'
+const formatarMoeda = valor => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
 defineProps({
   item: { type: Object, required: true },

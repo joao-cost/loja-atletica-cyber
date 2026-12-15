@@ -37,9 +37,10 @@ import { onMounted, ref } from 'vue'
 import { useDisplay } from 'vuetify'
 import CategoriaForm from '@/components/CategoriaForm.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
-import { api } from '@/services/api'
+import { useAuthStore } from '@/stores/auth'
 import { useNotificacaoStore } from '@/stores/notificacao'
 
+const auth = useAuthStore()
 const notificacao = useNotificacaoStore()
 const { mobile } = useDisplay()
 
@@ -64,7 +65,7 @@ const excluindo = ref(false)
 const carregar = async () => {
   carregando.value = true
   try {
-    categorias.value = await api.get('/categorias')
+    categorias.value = await auth.requisitar('/categorias')
   } catch (error) {
     notificacao.erro(error.message)
   } finally {
@@ -79,7 +80,7 @@ const novo = () => {
 
 const editar = async id => {
   try {
-    selecionado.value = await api.get(`/categorias/${id}`)
+    selecionado.value = await auth.requisitar(`/categorias/${id}`)
     formAberto.value = true
   } catch (error) {
     notificacao.erro(error.message)
@@ -90,8 +91,8 @@ const salvar = async dados => {
   salvando.value = true
   try {
     const resposta = selecionado.value
-      ? await api.put(`/categorias/${selecionado.value.id}`, dados)
-      : await api.post('/categorias', dados)
+      ? await auth.requisitar(`/categorias/${selecionado.value.id}`, 'PUT', dados)
+      : await auth.requisitar('/categorias', 'POST', dados)
     notificacao.sucesso(resposta.message)
     formAberto.value = false
     carregar()
@@ -110,7 +111,7 @@ const pedirExclusao = categoria => {
 const excluir = async () => {
   excluindo.value = true
   try {
-    const resposta = await api.delete(`/categorias/${paraExcluir.value.id}`)
+    const resposta = await auth.requisitar(`/categorias/${paraExcluir.value.id}`, 'DELETE')
     notificacao.sucesso(resposta.message)
     carregar()
   } catch (error) {

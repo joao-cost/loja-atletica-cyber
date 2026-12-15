@@ -74,10 +74,14 @@ import { onMounted, ref } from 'vue'
 import { useDisplay } from 'vuetify'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ItemForm from '@/components/ItemForm.vue'
-import { api } from '@/services/api'
+import { useAuthStore } from '@/stores/auth'
 import { useNotificacaoStore } from '@/stores/notificacao'
-import { formatarData, formatarMoeda } from '@/utils/formatar'
 
+// 'AAAA-MM-DD' -> 'DD/MM/AAAA'
+const formatarData = data => data.split('-').reverse().join('/')
+const formatarMoeda = valor => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+
+const auth = useAuthStore()
 const notificacao = useNotificacaoStore()
 const { mobile } = useDisplay()
 
@@ -118,7 +122,7 @@ const carregar = async () => {
 
   carregando.value = true
   try {
-    itens.value = await api.get(`/itens?${query}`)
+    itens.value = await auth.requisitar(`/itens?${query}`)
   } catch (error) {
     notificacao.erro(error.message)
   } finally {
@@ -128,7 +132,7 @@ const carregar = async () => {
 
 const carregarCategorias = async () => {
   try {
-    categorias.value = await api.get('/categorias')
+    categorias.value = await auth.requisitar('/categorias')
   } catch (error) {
     notificacao.erro(error.message)
   }
@@ -146,7 +150,7 @@ const novo = () => {
 
 const editar = async id => {
   try {
-    selecionado.value = await api.get(`/itens/${id}`)
+    selecionado.value = await auth.requisitar(`/itens/${id}`)
     formAberto.value = true
   } catch (error) {
     notificacao.erro(error.message)
@@ -157,8 +161,8 @@ const salvar = async dados => {
   salvando.value = true
   try {
     const resposta = selecionado.value
-      ? await api.put(`/itens/${selecionado.value.id}`, dados)
-      : await api.post('/itens', dados)
+      ? await auth.requisitar(`/itens/${selecionado.value.id}`, 'PUT', dados)
+      : await auth.requisitar('/itens', 'POST', dados)
     notificacao.sucesso(resposta.message)
     formAberto.value = false
     carregar()
@@ -177,7 +181,7 @@ const pedirExclusao = item => {
 const excluir = async () => {
   excluindo.value = true
   try {
-    const resposta = await api.delete(`/itens/${paraExcluir.value.id}`)
+    const resposta = await auth.requisitar(`/itens/${paraExcluir.value.id}`, 'DELETE')
     notificacao.sucesso(resposta.message)
     carregar()
   } catch (error) {

@@ -35,10 +35,11 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import ItemCard from '@/components/ItemCard.vue'
-import { api } from '@/services/api'
+import { useAuthStore } from '@/stores/auth'
 import { useCarrinhoStore } from '@/stores/carrinho'
 import { useNotificacaoStore } from '@/stores/notificacao'
 
+const auth = useAuthStore()
 const carrinho = useCarrinhoStore()
 const notificacao = useNotificacaoStore()
 const itens = ref([])
@@ -54,7 +55,7 @@ const carregar = async () => {
 
   carregando.value = true
   try {
-    itens.value = await api.get(`/itens?${query}`)
+    itens.value = await auth.requisitar(`/itens?${query}`)
   } catch (error) {
     notificacao.erro(error.message)
   } finally {
@@ -73,7 +74,7 @@ const adicionar = item => {
 onMounted(async () => {
   carregar()
   try {
-    categorias.value = await api.get('/categorias')
+    categorias.value = await auth.requisitar('/categorias')
   } catch (error) {
     notificacao.erro(error.message)
   }

@@ -40,11 +40,13 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
-import { api } from '@/services/api'
+import { useAuthStore } from '@/stores/auth'
 import { useCarrinhoStore } from '@/stores/carrinho'
 import { useNotificacaoStore } from '@/stores/notificacao'
-import { formatarMoeda } from '@/utils/formatar'
 
+const formatarMoeda = valor => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+
+const auth = useAuthStore()
 const carrinho = useCarrinhoStore()
 const notificacao = useNotificacaoStore()
 const carregando = ref(false)
@@ -59,7 +61,7 @@ const esvaziar = () => {
 onMounted(async () => {
   carregando.value = true
   try {
-    carrinho.sincronizar(await api.get('/itens?disponivel=true'))
+    carrinho.sincronizar(await auth.requisitar('/itens?disponivel=true'))
   } catch (error) {
     notificacao.erro(error.message)
   } finally {
