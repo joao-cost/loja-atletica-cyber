@@ -55,10 +55,11 @@ const loginGoogle = async (req, res) => {
 
     try {
         // cria como cliente no primeiro acesso; se já existe, o cargo é mantido.
-        // A senha é apagada: o Google comprovou quem é o dono do e-mail.
+        // A senha do cliente é apagada, pois o Google comprovou quem é o dono do e-mail.
+        // A do administrador fica, já que essa conta não é criada pelo cadastro público.
         await db.query(
             `INSERT INTO usuarios (nome, email) VALUES (?, ?)
-             ON DUPLICATE KEY UPDATE senha_hash = NULL`,
+             ON DUPLICATE KEY UPDATE senha_hash = IF(cargo = 'admin', senha_hash, NULL)`,
             [(dados.name || dados.email).slice(0, 100), dados.email]
         );
         const [rows] = await db.query('SELECT * FROM usuarios WHERE email = ?', [dados.email]);
