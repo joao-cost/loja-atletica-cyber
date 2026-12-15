@@ -8,7 +8,7 @@
       <p class="mb-3">{{ item.descricao }}</p>
       <div class="text-headline-small text-secondary">{{ formatarMoeda(item.preco) }}</div>
       <div class="text-medium-emphasis mt-2">
-        <v-icon icon="mdi-map-marker" size="small" start />{{ item.localRetirada }}
+        <v-icon icon="mdi-map-marker" size="small" start />Retirar em: {{ item.localRetirada }}
       </div>
     </v-card-text>
     <v-card-actions class="flex-wrap ga-2">

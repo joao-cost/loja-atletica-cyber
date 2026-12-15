@@ -34,7 +34,7 @@
               v-model="cepRetirada"
               append-inner-icon="mdi-magnify"
               :error-messages="erroCep || errors.cepRetirada"
-              label="CEP da retirada"
+              label="CEP de onde retirar"
               :loading="consultando"
               maxlength="9"
               @click:append-inner="consultarCep"
@@ -44,8 +44,8 @@
             <v-text-field
               v-model="localRetirada"
               :error-messages="errors.localRetirada"
-              hint="Preenchido pelo ViaCEP; complete com número ou sala"
-              label="Local de retirada"
+              hint="Onde o cliente busca o produto. O CEP preenche o endereço"
+              label="Endereço para retirada"
               maxlength="200"
               persistent-hint
             />
@@ -104,7 +104,7 @@ const { handleSubmit, errors } = useForm({
     estoque: valor => (!vazio(valor) && Number.isInteger(Number(valor)) && Number(valor) >= 0 && Number(valor) <= 1000000) || 'Informe um número inteiro, zero ou mais',
     dataLancamento: valor => /^[1-9]\d{3}-\d{2}-\d{2}$/.test(valor) || 'Informe uma data válida',
     cepRetirada: valor => /^\d{5}-?\d{3}$/.test(valor) || 'Informe um CEP com 8 dígitos',
-    localRetirada: valor => valor?.trim().length >= 3 || 'Informe o local de retirada',
+    localRetirada: valor => valor?.trim().length >= 3 || 'Informe o endereço para retirada',
     categoriaId: valor => !!valor || 'Selecione a categoria',
     imagem: valor => vazio(valor) || linkValido(valor) || 'Informe um link que comece com http ou https',
   },

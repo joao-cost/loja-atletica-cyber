@@ -16,7 +16,7 @@ Loja da Atlética Cyber: os clientes veem os itens (vestuário, ingressos, acess
 
 | Entidade | Campos além do `id` |
 | --- | --- |
-| **Item** (principal) | nome, descrição, preço (decimal), estoque (inteiro), data de lançamento ou do evento (data), disponível (booleano), CEP e local de retirada, link da foto (opcional), categoria (chave estrangeira) |
+| **Item** (principal) | nome, descrição, preço (decimal), estoque (inteiro), data de lançamento ou do evento (data), disponível (booleano), CEP e endereço para retirada (onde o cliente busca o produto), link da foto (opcional), categoria (chave estrangeira) |
 | **Categoria** (secundária) | nome, descrição |
 
 Cada item pertence a uma categoria. Uma categoria com itens não pode ser excluída, e não pode haver duas categorias com o mesmo nome. A tela de categorias mostra quantos itens cada uma tem.
@@ -25,13 +25,14 @@ Funcionalidades:
 
 - Login com JWT, logout e sessão mantida após recarregar a página
 - Telas privadas protegidas por `router.beforeEach`
-- Cadastro de conta e login com Google (opcional)
+- Cadastro de conta
+- Login com Google (extra, não exigido pelo enunciado)
 - Loja com os itens disponíveis, busca por nome e categoria
 - Carrinho de compras no Pinia (esvazia ao recarregar a página, sem pagamento)
 - CRUD completo de itens e categorias, restrito ao administrador
 - Foto nos itens por link da internet, com prévia no formulário
 - Busca de itens por nome, categoria e situação (filtros feitos pela API)
-- Preenchimento do local de retirada pelo CEP com a API pública [ViaCEP](https://viacep.com.br)
+- Endereço para retirada preenchido pelo CEP com a API pública [ViaCEP](https://viacep.com.br)
 - Validação dos formulários e também no servidor
 
 Tecnologias: Vue 3, Vite, Vue Router, Pinia, Vuetify, vee-validate, Node.js, Express, MySQL (`mysql2`), JWT, bcrypt e Firebase Authentication.
@@ -52,9 +53,9 @@ Como cliente, há o `cliente@cyber.com`, com a mesma senha.
 
 Esse acesso vale para o banco criado na sua máquina. No site publicado, o administrador usa outra senha.
 
-### Login com Google (opcional)
+### Login com Google (extra)
 
-A correção não depende disso: sem configurar, o botão do Google não aparece e o login por e-mail e senha funciona normalmente.
+O enunciado pede JWT **ou** Google. O trabalho usa JWT, e o login com Google foi acrescentado como extra, seguindo a aula 11. Ele é opcional para rodar: sem configurar, o botão não aparece e o login por e-mail e senha funciona normalmente.
 
 1. Crie um projeto em <https://console.firebase.google.com> e ative o provedor **Google** em Authentication.
 2. Confira se `localhost` está em Authentication → Settings → Domínios autorizados.
@@ -65,7 +66,7 @@ O front obtém o token do Google, a API confere com `verifyIdToken` e devolve o 
 
 ## Como executar
 
-Requisitos: Node.js 22.12 ou superior e MySQL 8.
+Requisitos: Node.js 24 ou superior e MySQL 8.
 
 1. **Banco** (na raiz do repositório):
 
@@ -120,19 +121,11 @@ A loja mostra só os itens disponíveis; a caneca aparece apenas na tela de iten
 
 1. Entre com o administrador (`admin@cyber.com` / `123456`).
 2. Em **Categorias**, clique em **Nova categoria** e cadastre uma.
-3. Em **Itens**, clique em **Novo item**, escolha a categoria nova e preencha o CEP para ver o local de retirada ser preenchido.
+3. Em **Itens**, clique em **Novo item**, escolha a categoria nova e preencha o CEP (ex.: `78555-000`) para ver o endereço ser preenchido.
 4. Tente excluir a categoria que agora tem item: a API não deixa (409).
 5. Saia e entre com `cliente@cyber.com` / `123456`, ou clique em **Criar conta**.
 6. Como cliente, adicione itens ao carrinho e mude as quantidades. O Boné Cyber só deixa colocar 3, que é o estoque.
 7. Confira que o cliente não vê o menu de Itens e Categorias.
-
-### Problemas comuns
-
-- **A API fecha com "Defina JWT_SECRET no arquivo .env"**: falta copiar o `.env.example` para `.env` no back-end.
-- **`Access denied for user` no terminal da API ao fazer login**: confira `DB_USER` e `DB_PASSWORD` no `backend/.env`.
-- **`Unknown database 'loja_cyber'` no terminal da API**: o passo 1 não foi executado; rode o `schema.sql`.
-- **A loja abre, mas não carrega os itens**: veja se a API está rodando na porta 3001 e se `VITE_API_URL` no `frontend/.env` aponta para ela.
-- **Porta já em uso (`EADDRINUSE`)**: feche o outro processo ou troque `PORT` no `backend/.env` (e ajuste o `VITE_API_URL`).
 
 ## Rotas da API
 
@@ -204,16 +197,16 @@ A pasta [deploy/](deploy/) tem a stack de produção (Docker Swarm com Traefik),
 | `cyber-db` | MySQL 8.0 oficial | 3306 (rede `cyber-net`) |
 
 1. Copie `deploy/.env.example` para `deploy/.env` e preencha.
-2. Gere e envie as imagens, na raiz do repositório:
+2. Gere e envie as imagens, na raiz do repositório, trocando `SEU_USUARIO` pelo seu usuário do Docker Hub:
 
    ```bash
    set -a; . deploy/.env; set +a; unset VITE_API_URL
-   docker build -f deploy/Dockerfile.back -t joaovitorbr/lojinha-cyber:back .
-   docker build -f deploy/Dockerfile.front --build-arg VITE_FIREBASE_API_KEY --build-arg VITE_FIREBASE_AUTH_DOMAIN --build-arg VITE_FIREBASE_PROJECT_ID --build-arg VITE_FIREBASE_APP_ID -t joaovitorbr/lojinha-cyber:front .
-   docker push joaovitorbr/lojinha-cyber:back
-   docker push joaovitorbr/lojinha-cyber:front
+   docker build -f deploy/Dockerfile.back -t SEU_USUARIO/lojinha-cyber:back .
+   docker build -f deploy/Dockerfile.front --build-arg VITE_FIREBASE_API_KEY --build-arg VITE_FIREBASE_AUTH_DOMAIN --build-arg VITE_FIREBASE_PROJECT_ID --build-arg VITE_FIREBASE_APP_ID -t SEU_USUARIO/lojinha-cyber:front .
+   docker push SEU_USUARIO/lojinha-cyber:back
+   docker push SEU_USUARIO/lojinha-cyber:front
    ```
 
-3. No Portainer, crie uma stack com [deploy/cyberloja.yaml](deploy/cyberloja.yaml) e carregue o `deploy/.env` nas variáveis.
+3. No [deploy/cyberloja.yaml](deploy/cyberloja.yaml), troque o usuário das duas imagens e o domínio. Depois, no Portainer, crie a stack com esse arquivo e carregue o `deploy/.env` nas variáveis.
 
 Na primeira subida, o back-end cria as tabelas pelo `schema.sql`. Com `ADMIN_EMAIL` e `ADMIN_SENHA` preenchidos, o administrador de exemplo é substituído por essa conta.
