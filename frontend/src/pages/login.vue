@@ -1,10 +1,31 @@
 <template>
-  <v-row align="center" class="mt-4" justify="center">
-    <v-col cols="12" lg="5" md="6" sm="8">
-      <v-card class="pa-4">
-        <img alt="Escudo da Atlética Cyber" class="d-block mx-auto mb-2" height="180" src="/cyber/escudo.webp">
-        <v-card-title class="text-center">Loja Atlética Cyber</v-card-title>
-        <v-card-text>
+  <div class="tela d-flex align-center justify-center">
+    <v-card class="cartao w-100" rounded="xl">
+      <v-row no-gutters>
+        <!-- informações: à esquerda no computador e abaixo do login no celular -->
+        <v-col class="apresentacao d-flex flex-column align-center justify-center text-center pa-8" cols="12" md="6" order="2" order-md="1">
+          <img alt="Atlética Cyber - UNEMAT Sinop" class="logotipo mb-4" src="/cyber/logotipo.webp">
+          <img alt="" class="d-none d-md-block mb-6" height="220" src="/cyber/gorila.webp">
+          <h2 class="text-headline-small font-weight-bold mb-2">Trabalho de faculdade</h2>
+          <p class="mb-2">
+            Esta loja é um trabalho da disciplina Frameworks Modernos (UNEMAT Sinop). Não há vendas de verdade.
+          </p>
+          <p class="mb-5">As informações do projeto e do acesso de teste estão no repositório.</p>
+          <v-btn
+            href="https://github.com/joao-cost/loja-atletica-cyber"
+            prepend-icon="mdi-github"
+            rel="noopener"
+            target="_blank"
+            text="Ver o repositório"
+            variant="outlined"
+          />
+        </v-col>
+
+        <v-col class="d-flex align-center pa-6 pa-sm-10" cols="12" md="6" order="1" order-md="2">
+          <div class="w-100">
+          <img alt="" class="d-block mx-auto mb-3" height="96" src="/cyber/cabeca.webp">
+          <h1 class="text-headline-medium text-center">Entrar</h1>
+          <p class="text-center text-medium-emphasis mb-6">Loja Atlética Cyber</p>
           <v-alert v-if="erro" class="mb-4" :text="erro" type="error" variant="tonal" />
           <v-form @submit.prevent="entrar">
             <v-text-field
@@ -29,29 +50,11 @@
           </v-form>
           <BotaoGoogle @erro="erro = $event" />
           <v-btn block class="mt-3" text="Criar conta" to="/cadastro" variant="text" />
-        </v-card-text>
-      </v-card>
-    </v-col>
-
-    <!-- aviso: ao lado do login no computador e abaixo no celular -->
-    <v-col cols="12" lg="4" md="5" sm="8">
-      <v-alert border="start" color="secondary" icon="mdi-school" title="Trabalho de faculdade" variant="tonal">
-        <p class="mb-3">
-          Esta loja é um trabalho da disciplina Frameworks Modernos (UNEMAT Sinop). Não há vendas de verdade.
-        </p>
-        <p class="mb-4">As informações do projeto e do acesso de teste estão no repositório.</p>
-        <v-btn
-          color="secondary"
-          href="https://github.com/joao-cost/loja-atletica-cyber"
-          prepend-icon="mdi-github"
-          rel="noopener"
-          target="_blank"
-          text="Ver o repositório"
-          variant="flat"
-        />
-      </v-alert>
-    </v-col>
-  </v-row>
+          </div>
+        </v-col>
+      </v-row>
+    </v-card>
+  </div>
 </template>
 
 <script setup>
@@ -85,3 +88,22 @@ const entrar = async evento => {
   }
 }
 </script>
+
+<style scoped>
+.tela {
+  min-height: calc(100vh - 64px);
+}
+
+.cartao {
+  max-width: 940px;
+}
+
+.apresentacao {
+  background: linear-gradient(150deg, #05060a 25%, #0d4f73 75%, #1884bc);
+}
+
+.logotipo {
+  width: 100%;
+  max-width: 300px;
+}
+</style>
