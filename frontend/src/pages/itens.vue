@@ -13,10 +13,10 @@
             <v-text-field v-model="filtros.nome" clearable hide-details label="Nome" />
           </v-col>
           <v-col cols="12" sm="6" md="4">
-            <v-select v-model="filtros.categoriaId" clearable hide-details item-title="nome" item-value="id" :items="categorias" label="Categoria" />
+            <v-select v-model="filtros.categoriaId" clearable hide-details item-title="nome" item-value="id" :items="categorias" label="Categoria" @update:model-value="carregar" />
           </v-col>
           <v-col cols="12" sm="6" md="3">
-            <v-select v-model="filtros.disponivel" clearable hide-details :items="situacoes" label="Situação" />
+            <v-select v-model="filtros.disponivel" clearable hide-details :items="situacoes" label="Situação" @update:model-value="carregar" />
           </v-col>
         </v-row>
         <div class="d-flex justify-end ga-2 mt-4">
