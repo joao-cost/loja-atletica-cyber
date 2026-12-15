@@ -92,7 +92,8 @@ const vazio = valor => valor === null || valor === undefined || String(valor).tr
 const somenteDigitos = valor => (valor || '').replace(/\D/g, '')
 
 // link da internet ou uma das fotos de exemplo, em /produtos/
-const linkValido = valor => /^(https?:\/\/\S+|\/produtos\/[\w-]+\.webp)$/i.test((valor || '').trim())
+const linkValido = valor => (valor || '').trim().length <= 500
+  && /^(https?:\/\/\S+|\/produtos\/[\w-]+\.webp)$/i.test((valor || '').trim())
 
 const { handleSubmit, errors } = useForm({
   initialValues: props.item
@@ -107,7 +108,7 @@ const { handleSubmit, errors } = useForm({
     cepRetirada: valor => /^\d{5}-?\d{3}$/.test(valor) || 'Informe um CEP com 8 dígitos',
     localRetirada: valor => valor?.trim().length >= 3 || 'Informe o endereço para retirada',
     categoriaId: valor => !!valor || 'Selecione a categoria',
-    imagem: valor => vazio(valor) || linkValido(valor) || 'Informe um link que comece com http ou https',
+    imagem: valor => vazio(valor) || linkValido(valor) || 'Informe um link http ou https com até 500 caracteres',
   },
 })
 

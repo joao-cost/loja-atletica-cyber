@@ -9,9 +9,11 @@ const gerarToken = (usuario) => jwt.sign(
 
 // Middleware: 401 se não veio token, 403 se o token é inválido ou expirou
 const verificarToken = (req, res, next) => {
-    const [tipo, token] = (req.headers.authorization || '').split(' ');
+    // o cabeçalho precisa ser exatamente "Bearer <token>"
+    const partes = (req.headers.authorization || '').split(' ');
+    const [tipo, token] = partes;
 
-    if (tipo !== 'Bearer' || !token) {
+    if (partes.length !== 2 || tipo !== 'Bearer' || !token) {
         return res.status(401).json({ message: 'Token não informado ou mal formado' });
     }
 
