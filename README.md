@@ -2,6 +2,8 @@
 
 FACET-SNP-310 – Trabalho Final (2026.2)
 
+Site no ar: <https://cyberloja.hyperdynamis.com>
+
 ## Integrantes
 
 - Fellipe Melhoranca Bicalho Tomasella – [@Fellipe-Tomasella](https://github.com/Fellipe-Tomasella)
@@ -10,11 +12,11 @@ FACET-SNP-310 – Trabalho Final (2026.2)
 
 ## Tema, entidades e funcionalidades
 
-Loja da Atlética Cyber: os clientes veem os itens (vestuário, ingressos, acessórios) e montam o carrinho, e o administrador gerencia itens, categorias e usuários.
+Loja da Atlética Cyber: quem tem conta vê os itens (vestuário, ingressos, acessórios), monta o carrinho e gerencia itens e categorias.
 
 | Entidade | Campos além do `id` |
 | --- | --- |
-| **Item** (principal) | nome, descrição, preço (decimal), estoque (inteiro), data de lançamento ou do evento (data), disponível (booleano), CEP e local de retirada, foto (opcional), categoria (chave estrangeira) |
+| **Item** (principal) | nome, descrição, preço (decimal), estoque (inteiro), data de lançamento ou do evento (data), disponível (booleano), CEP e local de retirada, link da foto (opcional), categoria (chave estrangeira) |
 | **Categoria** (secundária) | nome, descrição |
 
 Cada item pertence a uma categoria. Uma categoria com itens não pode ser excluída, e não pode haver duas categorias com o mesmo nome. A tela de categorias mostra quantos itens cada uma tem.
@@ -23,11 +25,11 @@ Funcionalidades:
 
 - Login com JWT, logout e sessão mantida após recarregar a página
 - Telas privadas protegidas por `router.beforeEach`
-- Cadastro de cliente e login com Google (opcional)
+- Cadastro de conta e login com Google (opcional)
 - Loja com os itens disponíveis, busca por nome e categoria
 - Carrinho de compras no Pinia (esvazia ao recarregar a página, sem pagamento)
-- CRUD completo de itens, categorias e usuários, restrito ao administrador
-- Foto nos itens: reduzida no navegador e guardada no MySQL (sem serviço de arquivos)
+- CRUD completo de itens e categorias, só para quem está logado
+- Foto nos itens por link da internet, com prévia no formulário
 - Busca de itens por nome, categoria e situação (filtros feitos pela API)
 - Preenchimento do local de retirada pelo CEP com a API pública [ViaCEP](https://viacep.com.br)
 - Validação dos formulários e também no servidor
@@ -38,19 +40,9 @@ Tecnologias: Vue 3, Vite, Vue Router, Pinia, Vuetify, vee-validate, Node.js, Exp
 
 **Opção A (JWT próprio).** A senha é gravada como hash bcrypt, e o token expira em 1 hora.
 
-Há dois cargos, guardados na tabela `usuarios`. Todos precisam de login para ver a loja.
+Todos precisam de login para ver a loja e usar os CRUDs. A conta é criada na tela "Criar conta" ou pelo Google.
 
-| Cargo | Como é criado | Pode |
-| --- | --- | --- |
-| `admin` | pelo `schema.sql` ou por outro administrador | usar a loja e fazer o CRUD de itens, categorias e usuários |
-| `cliente` | pela tela "Criar conta" ou pelo Google | usar a loja e o carrinho |
-
-**Para testar os CRUDs, entre com o administrador** (usuário fictício):
-
-- E-mail: `admin@cyber.com`
-- Senha: `123456`
-
-Para testar como cliente, já existe um cliente fictício: `cliente@cyber.com`, também com a senha `123456`.
+**Usuários de teste** (fictícios), ambos com a senha `123456`: `admin@cyber.com` e `cliente@cyber.com`.
 
 ### Login com Google (opcional)
 
@@ -61,11 +53,7 @@ A correção não depende disso: sem configurar, o botão do Google não aparece
 3. Registre um app Web e copie os dados para o `frontend/.env` (`VITE_FIREBASE_*`).
 4. Coloque o id do projeto em `FIREBASE_PROJECT_ID` no `backend/.env`.
 
-O front obtém o token do Google, a API confere com `verifyIdToken` e devolve o JWT da aplicação. Para tornar uma conta administradora, use a tela de usuários ou:
-
-```sql
-UPDATE usuarios SET cargo = 'admin' WHERE email = 'seu-email@gmail.com';
-```
+O front obtém o token do Google, a API confere com `verifyIdToken` e devolve o JWT da aplicação.
 
 ## Como executar
 
@@ -118,17 +106,15 @@ O `schema.sql` já cria 3 categorias (Vestuário, Ingressos e Acessórios) e est
 | Garrafa Térmica Cyber | Acessórios | R$ 39,90 | 30 | sim |
 | Caneca Cyber 850ml | Acessórios | R$ 45,50 | 0 | não (indisponível) |
 
-A loja mostra só os itens disponíveis; a caneca aparece apenas na tela de itens do administrador.
+A loja mostra só os itens disponíveis; a caneca aparece apenas na tela de itens.
 
 ### Roteiro rápido de teste
 
-1. Entre com o administrador (`admin@cyber.com` / `123456`).
+1. Entre com `admin@cyber.com` / `123456`, ou clique em **Criar conta**.
 2. Em **Categorias**, clique em **Nova categoria** e cadastre uma.
 3. Em **Itens**, clique em **Novo item**, escolha a categoria nova e preencha o CEP para ver o local de retirada ser preenchido.
 4. Tente excluir a categoria que agora tem item: a API não deixa (409).
-5. Saia e entre com o cliente de teste (`cliente@cyber.com` / `123456`), ou clique em **Criar conta** na tela de login e cadastre um cliente novo.
-6. Como cliente, adicione itens ao carrinho e mude as quantidades. O Boné Cyber só deixa colocar 3, que é o estoque.
-7. Confira que o cliente não vê o menu de Itens, Categorias e Usuários.
+5. Na **Loja**, adicione itens ao carrinho e mude as quantidades. O Boné Cyber só deixa colocar 3, que é o estoque.
 
 ### Problemas comuns
 
@@ -146,15 +132,10 @@ Base: `http://localhost:3001`. As rotas com token exigem o cabeçalho `Authoriza
 | --- | --- | --- | --- |
 | POST | `/login` | Recebe `email` e `senha`, devolve o token | Não |
 | POST | `/login/google` | Recebe `idToken` do Firebase, devolve o token | Não |
-| POST | `/usuarios` | Cadastra um cliente (`nome`, `email`, `senha`) | Não |
-| GET | `/usuarios` | Lista usuários | Sim (admin) |
-| GET | `/usuarios/:id` | Busca um usuário | Sim (admin) |
-| POST | `/usuarios/admin` | Cadastra um usuário com cargo | Sim (admin) |
-| PUT | `/usuarios/:id` | Atualiza um usuário (senha opcional) | Sim (admin) |
-| DELETE | `/usuarios/:id` | Exclui um usuário | Sim (admin) |
+| POST | `/usuarios` | Cadastra uma conta (`nome`, `email`, `senha`) | Não |
 | GET | `/itens` | Lista itens (aceita filtros) | Sim |
 | GET | `/itens/:id` | Busca um item | Sim |
-| POST | `/itens` | Cadastra um item | Sim (admin) |
+| POST | `/itens` | Cadastra um item | Sim |
 | PUT | `/itens/:id` | Atualiza um item | Sim (admin) |
 | DELETE | `/itens/:id` | Exclui um item | Sim (admin) |
 | GET | `/categorias` | Lista categorias, com o total de itens de cada uma (`totalItens`) | Sim |
@@ -183,13 +164,13 @@ Corpo de um item (`POST` e `PUT`):
   "estoque": 40,
   "dataLancamento": "2026-08-10",
   "disponivel": true,
-  "cepRetirada": "78550000",
+  "cepRetirada": "78555000",
   "localRetirada": "Sala da atlética - UNEMAT, Sinop - MT",
   "categoriaId": 1
 }
 ```
 
-O campo `imagem` é opcional: um data URL (`data:image/jpeg;base64,...`) de até 400 mil caracteres.
+O campo `imagem` é opcional: o link (`http` ou `https`) de uma foto, com até 500 caracteres.
 
 Corpo de uma categoria:
 
@@ -200,4 +181,29 @@ Corpo de uma categoria:
 }
 ```
 
-Status usados: `200`, `201`, `400` (dados inválidos), `401` (sem token, mal formado ou login errado), `403` (token inválido ou expirado, ou ação só de administrador), `404` (não encontrado), `409` (categoria com itens, nome de categoria repetido ou e-mail já cadastrado) e `500`.
+Status usados: `200`, `201`, `400` (dados inválidos), `401` (sem token, mal formado ou login errado), `403` (token inválido ou expirado), `404` (não encontrado), `409` (categoria com itens, nome de categoria repetido ou e-mail já cadastrado) e `500`.
+
+## Deploy com Docker (opcional)
+
+A pasta [deploy/](deploy/) tem a stack de produção (Docker Swarm com Traefik), com três serviços:
+
+| Serviço | O que é | Porta |
+| --- | --- | --- |
+| `cyber-front` | nginx com o Vue compilado; repassa `/api` ao back-end | 80 (exposta pelo Traefik) |
+| `cyber-back` | API Express | 3001 (rede interna) |
+| `cyber-db` | MySQL 8.0 oficial | 3306 (rede interna) |
+
+1. Copie `deploy/.env.example` para `deploy/.env` e preencha.
+2. Gere e envie as imagens, na raiz do repositório:
+
+   ```bash
+   set -a; . deploy/.env; set +a; unset VITE_API_URL
+   docker build -f deploy/Dockerfile.back -t joaovitorbr/lojinha-cyber:back .
+   docker build -f deploy/Dockerfile.front --build-arg VITE_FIREBASE_API_KEY --build-arg VITE_FIREBASE_AUTH_DOMAIN --build-arg VITE_FIREBASE_PROJECT_ID --build-arg VITE_FIREBASE_APP_ID -t joaovitorbr/lojinha-cyber:front .
+   docker push joaovitorbr/lojinha-cyber:back
+   docker push joaovitorbr/lojinha-cyber:front
+   ```
+
+3. No Portainer, crie uma stack com [deploy/cyberloja.yaml](deploy/cyberloja.yaml) e carregue o `deploy/.env` nas variáveis.
+
+Na primeira subida, o back-end cria as tabelas pelo `schema.sql`.
