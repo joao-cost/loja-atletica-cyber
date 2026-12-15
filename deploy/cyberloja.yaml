@@ -1,8 +1,8 @@
 version: "3.7"
 # Stack da Loja Atlética Cyber (Docker Swarm + Traefik)
 #   cyber-front  nginx com o Vue          porta 80   (única exposta, pelo Traefik)
-#   cyber-back   API Express              porta 3001 (rede interna)
-#   cyber-db     MySQL 8.0                porta 3306 (rede interna)
+#   cyber-back   API Express              porta 3001 (rede cyber-net)
+#   cyber-db     MySQL 8.0                porta 3306 (rede cyber-net)
 # Os valores ${...} vêm das variáveis da stack (modelo em deploy/.env.example)
 services:
 
@@ -10,7 +10,7 @@ services:
     image: joaovitorbr/lojinha-cyber:front
     networks:
       - HDSwarmNet
-      - interna
+      - cyber-net
     deploy:
       mode: replicated
       replicas: 1
@@ -39,7 +39,7 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_SENHA: ${ADMIN_SENHA}
     networks:
-      - interna
+      - cyber-net
     deploy:
       mode: replicated
       replicas: 1
@@ -55,7 +55,7 @@ services:
     volumes:
       - cyberloja_mysql:/var/lib/mysql
     networks:
-      - interna
+      - cyber-net
     deploy:
       mode: replicated
       replicas: 1
@@ -66,7 +66,7 @@ volumes:
   cyberloja_mysql:
 
 networks:
-  interna:
+  cyber-net:
     driver: overlay
   HDSwarmNet:
     external: true

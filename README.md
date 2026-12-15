@@ -200,8 +200,8 @@ A pasta [deploy/](deploy/) tem a stack de produção (Docker Swarm com Traefik),
 | Serviço | O que é | Porta |
 | --- | --- | --- |
 | `cyber-front` | nginx com o Vue compilado; repassa `/api` ao back-end | 80 (exposta pelo Traefik) |
-| `cyber-back` | API Express | 3001 (rede interna) |
-| `cyber-db` | MySQL 8.0 oficial | 3306 (rede interna) |
+| `cyber-back` | API Express | 3001 (rede `cyber-net`) |
+| `cyber-db` | MySQL 8.0 oficial | 3306 (rede `cyber-net`) |
 
 1. Copie `deploy/.env.example` para `deploy/.env` e preencha.
 2. Gere e envie as imagens, na raiz do repositório:
