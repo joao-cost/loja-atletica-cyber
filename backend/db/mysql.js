@@ -8,6 +8,8 @@ const pool = mysql.createPool({
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     charset: 'utf8mb4',
+    // MySQL 8 sem TLS (banco local ou rede interna): permite a primeira autenticação
+    allowPublicKeyRetrieval: true,
     dateStrings: true,     // DATE chega como 'AAAA-MM-DD', sem erro de fuso
     decimalNumbers: true,  // DECIMAL chega como número
     waitForConnections: true,
