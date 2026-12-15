@@ -154,4 +154,41 @@ const remover = async (req, res) => {
     }
 }
 
-export { listar, buscar, cadastrar, atualizar, remover };
+// Finaliza o pedido: dá baixa no estoque de todos os itens, ou de nenhum
+const comprar = async (req, res) => {
+    const itens = req.body?.itens;
+    if (!Array.isArray(itens) || itens.length === 0 || itens.length > 50
+        || !itens.every(i => inteiroPositivo(i?.id) && inteiroPositivo(i?.quantidade))) {
+        return res.status(400).json({ message: 'Informe os itens do pedido com id e quantidade' });
+    }
+
+    let conexao;
+    try {
+        // transação: se faltar estoque de um item, desfaz as baixas anteriores
+        conexao = await db.getConnection();
+        await conexao.beginTransaction();
+
+        for (const { id, quantidade } of itens) {
+            // o estoque nunca fica negativo, mesmo com duas compras ao mesmo tempo
+            const [result] = await conexao.query(
+                'UPDATE itens SET estoque = estoque - ? WHERE id = ? AND disponivel = TRUE AND estoque >= ?',
+                [quantidade, id, quantidade]
+            );
+            if (result.affectedRows === 0) {
+                await conexao.rollback();
+                return res.status(409).json({ message: 'Estoque insuficiente ou item indisponível. Confira o carrinho' });
+            }
+        }
+
+        await conexao.commit();
+        res.status(200).json({ message: 'Pedido finalizado! Retire os itens no endereço indicado na loja' });
+    } catch (error) {
+        await conexao?.rollback();
+        console.error(error);
+        res.status(500).json({ message: 'Erro ao finalizar o pedido' });
+    } finally {
+        conexao?.release();
+    }
+}
+
+export { listar, buscar, cadastrar, atualizar, remover, comprar };

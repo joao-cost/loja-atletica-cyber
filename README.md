@@ -28,7 +28,8 @@ Funcionalidades:
 - Cadastro de conta
 - Login com Google (extra, não exigido pelo enunciado)
 - Loja com os itens disponíveis, busca por nome e categoria
-- Carrinho de compras no Pinia (esvazia ao recarregar a página, sem pagamento)
+- Carrinho de compras no Pinia (esvazia ao recarregar a página)
+- Finalização do pedido, que dá baixa no estoque (sem pagamento)
 - CRUD completo de itens e categorias, restrito ao administrador
 - Foto nos itens por link da internet, com prévia no formulário
 - Busca de itens por nome, categoria e situação (filtros feitos pela API)
@@ -124,7 +125,7 @@ A loja mostra só os itens disponíveis; a caneca aparece apenas na tela de iten
 3. Em **Itens**, clique em **Novo item**, escolha a categoria nova e preencha o CEP (ex.: `78555-000`) para ver o endereço ser preenchido.
 4. Tente excluir a categoria que agora tem item: a API não deixa (409).
 5. Saia e entre com `cliente@cyber.com` / `123456`, ou clique em **Criar conta**.
-6. Como cliente, adicione itens ao carrinho e mude as quantidades. O Boné Cyber só deixa colocar 3, que é o estoque.
+6. Como cliente, adicione itens ao carrinho e mude as quantidades. O Boné Cyber só deixa colocar 3, que é o estoque. Clique em **Finalizar pedido** e veja o estoque baixar na loja.
 7. Confira que o cliente não vê o menu de Itens e Categorias.
 
 ## Rotas da API
@@ -138,6 +139,7 @@ Base: `http://localhost:3001`. As rotas com token exigem o cabeçalho `Authoriza
 | POST | `/usuarios` | Cadastra uma conta (`nome`, `email`, `senha`) | Não |
 | GET | `/itens` | Lista itens (aceita filtros) | Sim |
 | GET | `/itens/:id` | Busca um item | Sim |
+| POST | `/itens/comprar` | Finaliza o pedido e dá baixa no estoque (`itens`: lista de `id` e `quantidade`) | Sim |
 | POST | `/itens` | Cadastra um item | Sim (admin) |
 | PUT | `/itens/:id` | Atualiza um item | Sim (admin) |
 | DELETE | `/itens/:id` | Exclui um item | Sim (admin) |
@@ -184,7 +186,7 @@ Corpo de uma categoria:
 }
 ```
 
-Status usados: `200`, `201`, `400` (dados inválidos), `401` (sem token, mal formado ou login errado), `403` (token inválido ou expirado, ou ação só de administrador), `404` (não encontrado), `409` (categoria com itens, nome de categoria repetido ou e-mail já cadastrado) e `500`.
+Status usados: `200`, `201`, `400` (dados inválidos), `401` (sem token, mal formado ou login errado), `403` (token inválido ou expirado, ou ação só de administrador), `404` (não encontrado), `409` (estoque insuficiente, categoria com itens, nome de categoria repetido ou e-mail já cadastrado) e `500`.
 
 ## Deploy com Docker (opcional)
 
