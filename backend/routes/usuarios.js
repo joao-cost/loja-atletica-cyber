@@ -1,17 +1,9 @@
 import express from 'express';
-import { cadastrar, criar, listar, buscar, atualizar, remover } from '../controllers/usuarios.js';
-import { verificarToken, somenteAdmin } from '../auth/jwt.js';
+import { cadastrar } from '../controllers/usuarios.js';
 
 const router = express.Router();
 
-// pública: cadastro de cliente
+// pública: cadastro de conta
 router.post('/', cadastrar);
 
-// daqui para baixo, apenas o administrador
-router.use(verificarToken, somenteAdmin);
-router.get('/', listar);
-router.get('/:id', buscar);
-router.post('/admin', criar);
-router.put('/:id', atualizar);
-router.delete('/:id', remover);
 export default router;

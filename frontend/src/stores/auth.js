@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { obterTokenGoogle } from '@/plugins/firebase'
 import { api } from '@/services/api'
 
-// Lê os dados guardados dentro do JWT (validade e perfil)
+// Lê os dados guardados dentro do JWT (validade)
 const lerToken = token => {
   try {
     const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
@@ -28,8 +28,6 @@ export const useAuthStore = defineStore('auth', () => {
   const usuario = ref(usuarioSalvo())
 
   const isAuthenticated = computed(() => !!token.value)
-  // só controla o que a tela mostra: quem barra de verdade é a API
-  const isAdmin = computed(() => !!token.value && lerToken(token.value)?.cargo === 'admin')
   const tokenExpirado = () => !(lerToken(token.value || '')?.exp * 1000 > Date.now())
 
   // guarda o token e o usuário devolvidos pela API
@@ -61,5 +59,5 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('usuario')
   }
 
-  return { token, usuario, isAuthenticated, isAdmin, tokenExpirado, login, loginGoogle, cadastrar, logout }
+  return { token, usuario, isAuthenticated, tokenExpirado, login, loginGoogle, cadastrar, logout }
 })

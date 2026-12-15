@@ -8,8 +8,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
-    senha_hash VARCHAR(255) NULL, -- vazio para quem entra com o Google
-    cargo ENUM('admin', 'cliente') NOT NULL DEFAULT 'cliente'
+    senha_hash VARCHAR(255) NULL -- vazio para quem entra com o Google
 );
 
 CREATE TABLE IF NOT EXISTS categorias (
@@ -33,12 +32,10 @@ CREATE TABLE IF NOT EXISTS itens (
     CONSTRAINT fk_itens_categoria FOREIGN KEY (categoria_id) REFERENCES categorias (id)
 );
 
--- Administrador e cliente (fictícios), ambos com a senha 123456 (gravada como hash bcrypt):
--- admin@cyber.com (admin) e cliente@cyber.com (cliente)
--- Quem se cadastra pela aplicação é sempre cliente; o cargo é alterado por um administrador
-INSERT IGNORE INTO usuarios (id, nome, email, cargo, senha_hash) VALUES
-    (1, 'Diretoria Cyber', 'admin@cyber.com', 'admin', '$2b$10$beQaKR39Sac5pXqlxiHO.uhBHW8h/DX4cEY1uN56AI/4DWXvw6Hwu'),
-    (2, 'Aluno Cyber', 'cliente@cyber.com', 'cliente', '$2b$10$beQaKR39Sac5pXqlxiHO.uhBHW8h/DX4cEY1uN56AI/4DWXvw6Hwu');
+-- Usuários de teste (fictícios), ambos com a senha 123456 (gravada como hash bcrypt)
+INSERT IGNORE INTO usuarios (id, nome, email, senha_hash) VALUES
+    (1, 'Diretoria Cyber', 'admin@cyber.com', '$2b$10$beQaKR39Sac5pXqlxiHO.uhBHW8h/DX4cEY1uN56AI/4DWXvw6Hwu'),
+    (2, 'Aluno Cyber', 'cliente@cyber.com', '$2b$10$beQaKR39Sac5pXqlxiHO.uhBHW8h/DX4cEY1uN56AI/4DWXvw6Hwu');
 
 -- Dados de exemplo
 INSERT IGNORE INTO categorias (id, nome, descricao) VALUES

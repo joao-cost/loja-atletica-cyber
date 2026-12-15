@@ -1,12 +1,11 @@
 import express from 'express';
 import { listar, buscar, cadastrar, atualizar, remover } from '../controllers/itens.js';
-import { somenteAdmin } from '../auth/jwt.js';
 
 const router = express.Router();
 router.get('/', listar);
 router.get('/:id', buscar);
-// só o administrador altera dados
-router.post('/', somenteAdmin, cadastrar);
-router.put('/:id', somenteAdmin, atualizar);
-router.delete('/:id', somenteAdmin, remover);
+// o token é exigido em index.js para todas estas rotas
+router.post('/', cadastrar);
+router.put('/:id', atualizar);
+router.delete('/:id', remover);
 export default router;
