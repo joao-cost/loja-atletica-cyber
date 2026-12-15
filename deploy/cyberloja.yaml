@@ -1,0 +1,71 @@
+version: "3.7"
+# Stack da Loja Atlética Cyber (Docker Swarm + Traefik)
+#   cyber-front  nginx com o Vue          porta 80   (única exposta, pelo Traefik)
+#   cyber-back   API Express              porta 3001 (rede interna)
+#   cyber-db     MySQL 8.0                porta 3306 (rede interna)
+# Os valores ${...} vêm das variáveis da stack (modelo em deploy/.env.example)
+services:
+
+  cyber-front:
+    image: joaovitorbr/lojinha-cyber:front
+    networks:
+      - HDSwarmNet
+      - interna
+    deploy:
+      mode: replicated
+      replicas: 1
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.cyberloja.rule=Host(`cyberloja.hyperdynamis.com`)"
+        - "traefik.http.routers.cyberloja.entrypoints=websecure"
+        - "traefik.http.routers.cyberloja.tls.certresolver=letsencryptresolver"
+        - "traefik.http.routers.cyberloja.service=cyberloja"
+        - "traefik.http.routers.cyberloja.priority=1"
+        - "traefik.http.services.cyberloja.loadbalancer.server.port=80"
+        - "traefik.swarm.network=HDSwarmNet"
+
+  cyber-back:
+    image: joaovitorbr/lojinha-cyber:back
+    environment:
+      PORT: 3001
+      DB_HOST: cyber-db
+      DB_PORT: 3306
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: loja_cyber
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID}
+    networks:
+      - interna
+    deploy:
+      mode: replicated
+      replicas: 1
+
+  cyber-db:
+    image: mysql:8.0
+    command: --character-set-server=utf8mb4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: loja_cyber
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - cyberloja_db:/var/lib/mysql
+    networks:
+      - interna
+    deploy:
+      mode: replicated
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+
+volumes:
+  cyberloja_db:
+
+networks:
+  interna:
+    driver: overlay
+  HDSwarmNet:
+    external: true
+    name: HDSwarmNet

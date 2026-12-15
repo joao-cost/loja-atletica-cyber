@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/dist
+**/.env*
+**/*.log
+*.pdf
+*.txt
+# artes originais (a loja usa apenas frontend/public/cyber)
+frontend/public/*.png
+frontend/public/*.jpg
