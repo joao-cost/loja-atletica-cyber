@@ -50,19 +50,17 @@
               persistent-hint
             />
           </v-col>
-          <v-col cols="12" :sm="imagem ? 8 : 12">
-            <v-file-input
-              accept="image/png,image/jpeg,image/webp"
-              :error-messages="erroImagem"
-              label="Foto do item (opcional)"
-              :loading="processando"
-              prepend-icon="mdi-camera"
-              @update:model-value="escolherImagem"
+          <v-col cols="12" :sm="temFoto ? 8 : 12">
+            <v-text-field
+              v-model="imagem"
+              :error-messages="errors.imagem"
+              label="Link da foto (opcional)"
+              placeholder="https://..."
+              prepend-inner-icon="mdi-link"
             />
           </v-col>
-          <v-col v-if="imagem" class="text-center" cols="12" sm="4">
-            <v-img alt="Foto do item" height="120" :src="imagem" />
-            <v-btn color="error" size="small" text="Remover foto" variant="text" @click="imagem = null" />
+          <v-col v-if="temFoto" cols="12" sm="4">
+            <v-img alt="Prévia da foto" height="120" :src="imagem.trim()" />
           </v-col>
           <v-col cols="12">
             <v-switch v-model="disponivel" color="primary" hide-details label="Disponível para venda" />
@@ -81,9 +79,8 @@
 
 <script setup>
 import { useField, useForm } from 'vee-validate'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { buscarCep } from '@/services/viacep'
-import { reduzirImagem } from '@/utils/imagem'
 
 const props = defineProps({
   item: { type: Object, default: null }, // null = cadastro
@@ -94,6 +91,8 @@ const emit = defineEmits(['salvar', 'cancelar'])
 
 const vazio = valor => valor === null || valor === undefined || String(valor).trim() === ''
 const somenteDigitos = valor => (valor || '').replace(/\D/g, '')
+
+const linkValido = valor => /^https?:\/\/\S+$/i.test((valor || '').trim())
 
 const { handleSubmit, errors } = useForm({
   initialValues: props.item
@@ -108,6 +107,7 @@ const { handleSubmit, errors } = useForm({
     cepRetirada: valor => /^\d{5}-?\d{3}$/.test(valor) || 'Informe um CEP com 8 dígitos',
     localRetirada: valor => valor?.trim().length >= 3 || 'Informe o local de retirada',
     categoriaId: valor => !!valor || 'Selecione a categoria',
+    imagem: valor => vazio(valor) || linkValido(valor) || 'Informe um link que comece com http ou https',
   },
 })
 
@@ -122,23 +122,8 @@ const { value: localRetirada } = useField('localRetirada')
 const { value: categoriaId } = useField('categoriaId')
 const { value: imagem } = useField('imagem')
 
-const processando = ref(false)
-const erroImagem = ref('')
-
-const escolherImagem = async selecionado => {
-  const arquivo = Array.isArray(selecionado) ? selecionado[0] : selecionado
-  erroImagem.value = ''
-  if (!arquivo) return
-
-  processando.value = true
-  try {
-    imagem.value = await reduzirImagem(arquivo)
-  } catch (error) {
-    erroImagem.value = error.message
-  } finally {
-    processando.value = false
-  }
-}
+// a prévia só aparece quando o campo tem um link
+const temFoto = computed(() => linkValido(imagem.value))
 
 const consultando = ref(false)
 const erroCep = ref('')
@@ -180,7 +165,7 @@ const enviar = handleSubmit(valores => {
     cepRetirada: somenteDigitos(valores.cepRetirada),
     localRetirada: valores.localRetirada.trim(),
     categoriaId: valores.categoriaId,
-    imagem: valores.imagem || null,
+    imagem: valores.imagem?.trim() || null,
   })
 })
 </script>

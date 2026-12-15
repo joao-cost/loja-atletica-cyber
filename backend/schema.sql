@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS itens (
     disponivel BOOLEAN NOT NULL DEFAULT TRUE,
     cep_retirada CHAR(8) NOT NULL,
     local_retirada VARCHAR(200) NOT NULL,
-    imagem MEDIUMTEXT NULL, -- foto reduzida, em data URL (base64)
+    imagem VARCHAR(500) NULL, -- link da foto na internet
     categoria_id INT NOT NULL,
     CONSTRAINT fk_itens_categoria FOREIGN KEY (categoria_id) REFERENCES categorias (id)
 );

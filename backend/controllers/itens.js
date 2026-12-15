@@ -12,9 +12,9 @@ const SELECT = `
 // o MySQL guarda BOOLEAN como 0/1
 const formatar = (item) => ({ ...item, disponivel: Boolean(item.disponivel) });
 
-// aceita apenas imagem em base64, com no máximo uns 300 KB
-const imagemValida = (valor) => typeof valor === 'string' && valor.length <= 400000
-    && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(valor);
+// a foto é um link da internet (http ou https)
+const linkValido = (valor) => typeof valor === 'string' && valor.length <= 500
+    && /^https?:\/\/\S+$/i.test(valor);
 
 const validar = (body) => {
     const erros = [];
@@ -32,7 +32,7 @@ const validar = (body) => {
     if (!textoValido(body.localRetirada, 3, 200)) erros.push('Local de retirada deve ter de 3 a 200 caracteres');
     if (!inteiroPositivo(body.categoriaId)) erros.push('Categoria é obrigatória');
     // a foto é opcional
-    if (body.imagem && !imagemValida(body.imagem)) erros.push('Imagem inválida ou grande demais');
+    if (body.imagem && !linkValido(body.imagem)) erros.push('Link da imagem deve começar com http ou https (até 500 caracteres)');
     return erros;
 }
 
