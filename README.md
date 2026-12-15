@@ -136,13 +136,13 @@ Base: `http://localhost:3001`. As rotas com token exigem o cabeçalho `Authoriza
 | GET | `/itens` | Lista itens (aceita filtros) | Sim |
 | GET | `/itens/:id` | Busca um item | Sim |
 | POST | `/itens` | Cadastra um item | Sim |
-| PUT | `/itens/:id` | Atualiza um item | Sim (admin) |
-| DELETE | `/itens/:id` | Exclui um item | Sim (admin) |
+| PUT | `/itens/:id` | Atualiza um item | Sim |
+| DELETE | `/itens/:id` | Exclui um item | Sim |
 | GET | `/categorias` | Lista categorias, com o total de itens de cada uma (`totalItens`) | Sim |
 | GET | `/categorias/:id` | Busca uma categoria | Sim |
-| POST | `/categorias` | Cadastra uma categoria | Sim (admin) |
-| PUT | `/categorias/:id` | Atualiza uma categoria | Sim (admin) |
-| DELETE | `/categorias/:id` | Exclui uma categoria | Sim (admin) |
+| POST | `/categorias` | Cadastra uma categoria | Sim |
+| PUT | `/categorias/:id` | Atualiza uma categoria | Sim |
+| DELETE | `/categorias/:id` | Exclui uma categoria | Sim |
 
 Filtros de `GET /itens`, que podem ser combinados:
 
