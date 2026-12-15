@@ -6,7 +6,7 @@ import { googleConfigurado, verificarTokenGoogle } from '../auth/firebase.js';
 // Resposta comum a qualquer forma de login
 const sessao = (usuario) => ({
     token: gerarToken(usuario),
-    usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email }
+    usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email, cargo: usuario.cargo }
 });
 
 const login = async (req, res) => {
@@ -54,7 +54,7 @@ const loginGoogle = async (req, res) => {
     }
 
     try {
-        // cria a conta no primeiro acesso.
+        // cria como cliente no primeiro acesso; se já existe, o cargo é mantido.
         // A senha é apagada: o Google comprovou quem é o dono do e-mail.
         await db.query(
             `INSERT INTO usuarios (nome, email) VALUES (?, ?)

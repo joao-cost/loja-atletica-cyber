@@ -5,7 +5,7 @@ import router from '@/router'
 
 const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:3001'
 
-// Lê os dados guardados dentro do JWT (validade)
+// Lê os dados guardados dentro do JWT (validade e cargo)
 const lerToken = token => {
   try {
     const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
@@ -30,6 +30,8 @@ export const useAuthStore = defineStore('auth', () => {
   const usuario = ref(usuarioSalvo())
 
   const isAuthenticated = computed(() => !!token.value)
+  // só controla o que a tela mostra: quem barra de verdade é a API
+  const isAdmin = computed(() => !!token.value && lerToken(token.value)?.cargo === 'admin')
   const tokenExpirado = () => !(lerToken(token.value || '')?.exp * 1000 > Date.now())
 
   // guarda o token e o usuário devolvidos pela API
@@ -93,5 +95,5 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('usuario')
   }
 
-  return { token, usuario, isAuthenticated, tokenExpirado, requisitar, login, loginGoogle, cadastrar, logout }
+  return { token, usuario, isAuthenticated, isAdmin, tokenExpirado, requisitar, login, loginGoogle, cadastrar, logout }
 })

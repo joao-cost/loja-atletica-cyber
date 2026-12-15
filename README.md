@@ -12,7 +12,7 @@ Site no ar: <https://cyberloja.hyperdynamis.com>
 
 ## Tema, entidades e funcionalidades
 
-Loja da Atlética Cyber: quem tem conta vê os itens (vestuário, ingressos, acessórios), monta o carrinho e gerencia itens e categorias.
+Loja da Atlética Cyber: os clientes veem os itens (vestuário, ingressos, acessórios) e montam o carrinho, e o administrador gerencia itens e categorias.
 
 | Entidade | Campos além do `id` |
 | --- | --- |
@@ -28,7 +28,7 @@ Funcionalidades:
 - Cadastro de conta e login com Google (opcional)
 - Loja com os itens disponíveis, busca por nome e categoria
 - Carrinho de compras no Pinia (esvazia ao recarregar a página, sem pagamento)
-- CRUD completo de itens e categorias, só para quem está logado
+- CRUD completo de itens e categorias, restrito ao administrador
 - Foto nos itens por link da internet, com prévia no formulário
 - Busca de itens por nome, categoria e situação (filtros feitos pela API)
 - Preenchimento do local de retirada pelo CEP com a API pública [ViaCEP](https://viacep.com.br)
@@ -40,9 +40,17 @@ Tecnologias: Vue 3, Vite, Vue Router, Pinia, Vuetify, vee-validate, Node.js, Exp
 
 **Opção A (JWT próprio).** A senha é gravada como hash bcrypt, e o token expira em 1 hora.
 
-Todos precisam de login para ver a loja e usar os CRUDs. A conta é criada na tela "Criar conta" ou pelo Google.
+Há dois cargos, guardados na tabela `usuarios`. Todos precisam de login para ver a loja.
 
-**Usuários de teste** (fictícios), ambos com a senha `123456`: `admin@cyber.com` e `cliente@cyber.com`.
+| Cargo | Como é criado | Pode |
+| --- | --- | --- |
+| `admin` | pelo `schema.sql` | usar a loja e fazer o CRUD de itens e categorias |
+| `cliente` | pela tela "Criar conta" ou pelo Google | usar a loja e o carrinho |
+
+**Para testar os CRUDs, entre com o administrador** (usuário fictício): `admin@cyber.com`, senha `123456`.
+Como cliente, há o `cliente@cyber.com`, com a mesma senha.
+
+Esse acesso vale para o banco criado na sua máquina. No site publicado, o administrador usa outra senha.
 
 ### Login com Google (opcional)
 
@@ -110,11 +118,13 @@ A loja mostra só os itens disponíveis; a caneca aparece apenas na tela de iten
 
 ### Roteiro rápido de teste
 
-1. Entre com `admin@cyber.com` / `123456`, ou clique em **Criar conta**.
+1. Entre com o administrador (`admin@cyber.com` / `123456`).
 2. Em **Categorias**, clique em **Nova categoria** e cadastre uma.
 3. Em **Itens**, clique em **Novo item**, escolha a categoria nova e preencha o CEP para ver o local de retirada ser preenchido.
 4. Tente excluir a categoria que agora tem item: a API não deixa (409).
-5. Na **Loja**, adicione itens ao carrinho e mude as quantidades. O Boné Cyber só deixa colocar 3, que é o estoque.
+5. Saia e entre com `cliente@cyber.com` / `123456`, ou clique em **Criar conta**.
+6. Como cliente, adicione itens ao carrinho e mude as quantidades. O Boné Cyber só deixa colocar 3, que é o estoque.
+7. Confira que o cliente não vê o menu de Itens e Categorias.
 
 ### Problemas comuns
 
@@ -135,14 +145,14 @@ Base: `http://localhost:3001`. As rotas com token exigem o cabeçalho `Authoriza
 | POST | `/usuarios` | Cadastra uma conta (`nome`, `email`, `senha`) | Não |
 | GET | `/itens` | Lista itens (aceita filtros) | Sim |
 | GET | `/itens/:id` | Busca um item | Sim |
-| POST | `/itens` | Cadastra um item | Sim |
-| PUT | `/itens/:id` | Atualiza um item | Sim |
-| DELETE | `/itens/:id` | Exclui um item | Sim |
+| POST | `/itens` | Cadastra um item | Sim (admin) |
+| PUT | `/itens/:id` | Atualiza um item | Sim (admin) |
+| DELETE | `/itens/:id` | Exclui um item | Sim (admin) |
 | GET | `/categorias` | Lista categorias, com o total de itens de cada uma (`totalItens`) | Sim |
 | GET | `/categorias/:id` | Busca uma categoria | Sim |
-| POST | `/categorias` | Cadastra uma categoria | Sim |
-| PUT | `/categorias/:id` | Atualiza uma categoria | Sim |
-| DELETE | `/categorias/:id` | Exclui uma categoria | Sim |
+| POST | `/categorias` | Cadastra uma categoria | Sim (admin) |
+| PUT | `/categorias/:id` | Atualiza uma categoria | Sim (admin) |
+| DELETE | `/categorias/:id` | Exclui uma categoria | Sim (admin) |
 
 Filtros de `GET /itens`, que podem ser combinados:
 
@@ -181,7 +191,7 @@ Corpo de uma categoria:
 }
 ```
 
-Status usados: `200`, `201`, `400` (dados inválidos), `401` (sem token, mal formado ou login errado), `403` (token inválido ou expirado), `404` (não encontrado), `409` (categoria com itens, nome de categoria repetido ou e-mail já cadastrado) e `500`.
+Status usados: `200`, `201`, `400` (dados inválidos), `401` (sem token, mal formado ou login errado), `403` (token inválido ou expirado, ou ação só de administrador), `404` (não encontrado), `409` (categoria com itens, nome de categoria repetido ou e-mail já cadastrado) e `500`.
 
 ## Deploy com Docker (opcional)
 

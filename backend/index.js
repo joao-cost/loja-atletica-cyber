@@ -11,7 +11,7 @@ const router = express.Router();
 router.use('/login', auth);
 router.use('/usuarios', usuarios);
 
-// rotas protegidas: exigem token válido
+// rotas protegidas: exigem token válido (alterar dados exige também ser admin)
 router.use('/categorias', verificarToken, categorias);
 router.use('/itens', verificarToken, itens);
 

@@ -1,7 +1,8 @@
 import jwt from 'jsonwebtoken';
+import db from '../db/mysql.js';
 
 const gerarToken = (usuario) => jwt.sign(
-    { id: usuario.id, nome: usuario.nome, email: usuario.email },
+    { id: usuario.id, nome: usuario.nome, email: usuario.email, cargo: usuario.cargo },
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
 );
@@ -22,4 +23,19 @@ const verificarToken = (req, res, next) => {
     }
 }
 
-export { gerarToken, verificarToken };
+// Usado depois do verificarToken nas rotas que alteram dados
+// O cargo é conferido no banco, assim uma mudança vale na hora
+const somenteAdmin = async (req, res, next) => {
+    try {
+        const [rows] = await db.query('SELECT cargo FROM usuarios WHERE id = ?', [req.usuario.id]);
+        if (rows[0]?.cargo !== 'admin') {
+            return res.status(403).json({ message: 'Acesso restrito ao administrador' });
+        }
+        next();
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Erro ao conferir permissão' });
+    }
+}
+
+export { gerarToken, verificarToken, somenteAdmin };
